@@ -9,7 +9,7 @@
         <a href="upload.php">
             Tải tài liệu
         </a>
-        <a href="tai_lieu_cua_toi.php">
+        <a href="tailieucuatoi.php">
             Tài liệu của tôi
         </a>
     </div>

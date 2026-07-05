@@ -497,7 +497,107 @@ a {
    8. LOGIN.PHP - ĐĂNG NHẬP
 ======================================================= */
 
-/* Chưa có CSS */
+.login-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(0, 90, 130, 0.45), rgba(0, 90, 130, 0.45)),
+    url("../images/login-bg.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.login-box {
+  width: 430px;
+  max-width: 100%;
+  background: white;
+  border-radius: 12px;
+  padding: 34px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  text-align: center;
+}
+
+.login-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 16px;
+  border-radius: 10px;
+  background: #08aeea;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+  font-size: 26px;
+}
+
+.login-box h2 {
+  margin: 0;
+  color: #12a8e8;
+  font-size: 28px;
+}
+
+.login-box p {
+  color: #666;
+  margin: 8px 0 24px;
+}
+
+.form-group {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+  color: #555;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.login-submit {
+  width: 100%;
+  background: #08aeea;
+  color: white;
+  border: none;
+  padding: 13px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.login-submit:hover {
+  background: #0798cc;
+}
+
+.login-error {
+  background: #ffe5e5;
+  color: #c0392b;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+.login-note {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #777;
+}
 
 
 /* =======================================================

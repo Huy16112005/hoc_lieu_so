@@ -1,4 +1,5 @@
 <?php
+include "includes/auth.php";
 include "config/database.php";
 
 $tu_khoa = isset($_GET['q']) ? trim($_GET['q']) : "";

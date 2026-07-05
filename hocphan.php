@@ -1,4 +1,5 @@
 <?php
+include "includes/auth.php";
 include "config/database.php";
 
 if (!isset($_GET['id']) || empty($_GET['id'])) {
@@ -9,7 +10,7 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 $ma_hoc_phan = intval($_GET['id']);
 $tu_khoa = isset($_GET['q']) ? trim($_GET['q']) : "";
 
-$so_tai_lieu_moi_trang = 8;
+$so_tai_lieu_moi_trang = 24;
 $trang_hien_tai = isset($_GET['page']) ? intval($_GET['page']) : 1;
 
 if ($trang_hien_tai < 1) {
