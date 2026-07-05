@@ -1,0 +1,545 @@
+/* =======================================================
+   1. CÀI ĐẶT CHUNG - DÙNG CHO TOÀN BỘ HỆ THỐNG
+======================================================= */
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f1f3f5;
+  color: #444;
+}
+
+a {
+  text-decoration: none;
+}
+
+
+/* =======================================================
+   2. HEADER - DÙNG CHO TẤT CẢ CÁC TRANG
+======================================================= */
+
+.header {
+  background: #fff;
+  padding: 24px 0;
+}
+
+.header-content {
+  width: 78%;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  background: #0baeea;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 38px;
+  color: #12a8e8;
+  font-weight: bold;
+}
+
+.brand-subtitle {
+  font-size: 20px;
+  color: #555;
+  margin-top: 4px;
+}
+
+.login-btn {
+  background: #12a8e8;
+  color: white;
+  padding: 10px 18px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+
+/* =======================================================
+   3. THANH MENU - DÙNG CHO TẤT CẢ CÁC TRANG
+======================================================= */
+
+.navbar {
+  background: #08aeea;
+}
+
+.navbar-content {
+  width: 78%;
+  margin: auto;
+  display: flex;
+}
+
+.navbar a {
+  color: white;
+  padding: 16px 22px;
+  font-weight: bold;
+}
+
+.navbar a:hover,
+.navbar a.active {
+  background: #0798cc;
+}
+
+
+/* =======================================================
+   4. BỐ CỤC CHUNG - CARD, CONTAINER, BUTTON
+======================================================= */
+
+.container {
+  width: 78%;
+  margin: 48px auto;
+}
+
+.card {
+  background: white;
+  border-radius: 5px;
+  padding: 32px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.08);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 34px;
+  color: #4b4b4b;
+}
+
+.badge {
+  background: #e9ecef;
+  color: #666;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.view-link {
+  color: #f39c12;
+  font-weight: bold;
+}
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #777;
+  border-top: 1px solid #ddd;
+}
+
+
+/* =======================================================
+   5. INDEX.PHP - DANH MỤC HỌC PHẦN
+======================================================= */
+
+.search-form {
+  display: flex;
+  gap: 8px;
+}
+
+.search-form input {
+  width: 280px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.search-form button {
+  background: #08aeea;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.course-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 17px 8px;
+  border-top: 1px solid #ddd;
+}
+
+.course-row:hover {
+  background: #f8f9fa;
+}
+
+.course-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.folder {
+  font-size: 24px;
+}
+
+.course-name {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.course-code {
+  color: #777;
+  font-size: 14px;
+  margin-top: 3px;
+}
+
+
+/* =======================================================
+   6. HOCPHAN.PHP - DANH SÁCH HỌC LIỆU
+======================================================= */
+
+.hocphan-heading {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 22px;
+  margin-bottom: 26px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: #f39c12;
+  font-weight: bold;
+}
+
+.hocphan-code {
+  margin: 8px 0 0;
+  color: #666;
+  font-size: 15px;
+}
+
+.hocphan-desc {
+  margin-top: 14px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.hocphan-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.hocphan-toolbar h3 {
+  margin: 0;
+  font-size: 24px;
+  color: #4b4b4b;
+}
+
+.document-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 24px;
+}
+
+.document-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: 0.2s;
+}
+
+.document-card:hover {
+  transform: translateY(-3px);
+}
+
+.document-preview {
+  position: relative;
+  display: block;
+  background: #e9eef3;
+  border-radius: 16px;
+  padding: 14px;
+  height: 170px;
+}
+
+.preview-paper {
+  background: white;
+  height: 100%;
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.preview-icon {
+  color: #b7c0c9;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.page-count {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  background: #f1f3f5;
+  color: #8a98a8;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.document-card-body {
+  padding: 12px 4px 0;
+}
+
+.document-card-title {
+  display: block;
+  color: #1a73e8;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.4;
+  min-height: 44px;
+}
+
+.document-card-title:hover {
+  color: #0b57d0;
+}
+
+.document-card-subtitle {
+  margin-top: 6px;
+  color: #8a98a8;
+  font-size: 14px;
+}
+
+.document-card-meta {
+  margin-top: 6px;
+  color: #777;
+  font-size: 13px;
+}
+
+.document-rating {
+  margin-top: 10px;
+  color: #555;
+  font-size: 13px;
+}
+
+.document-stats {
+  margin-top: 6px;
+  color: #777;
+  font-size: 13px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.pagination a {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #e9ecef;
+  color: #555;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+.pagination a:hover,
+.pagination a.active {
+  background: #08aeea;
+  color: white;
+}
+
+
+/* =======================================================
+   7. TAILIEU.PHP - CHI TIẾT TÀI LIỆU
+======================================================= */
+
+.tailieu-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 34px;
+  margin-top: 20px;
+}
+
+.tailieu-preview-box {
+  background: #e9eef3;
+  border-radius: 18px;
+  padding: 18px;
+  height: 390px;
+}
+
+.tailieu-preview-paper {
+  background: white;
+  height: 100%;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.tailieu-file-type {
+  color: #b7c0c9;
+  font-size: 42px;
+  font-weight: bold;
+}
+
+.tailieu-info h2 {
+  margin-top: 0;
+  font-size: 34px;
+  color: #444;
+}
+
+.tailieu-desc {
+  line-height: 1.7;
+  color: #555;
+}
+
+.tailieu-meta {
+  margin-top: 18px;
+  color: #555;
+}
+
+.tailieu-meta p {
+  margin: 8px 0;
+}
+
+.tailieu-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-open-file,
+.btn-download-file {
+  padding: 11px 18px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.btn-open-file {
+  background: #08aeea;
+  color: white;
+}
+
+.btn-download-file {
+  background: #f39c12;
+  color: white;
+}
+
+.comment-section {
+  margin-top: 38px;
+  border-top: 1px solid #ddd;
+  padding-top: 28px;
+}
+
+.comment-section h3 {
+  margin-top: 0;
+  font-size: 24px;
+  color: #4b4b4b;
+}
+
+.comment-item {
+  border-top: 1px solid #eee;
+  padding: 16px 0;
+}
+
+.comment-author {
+  font-weight: bold;
+  color: #444;
+}
+
+.comment-date {
+  font-size: 13px;
+  color: #888;
+  margin-top: 4px;
+}
+
+.comment-item p {
+  margin-bottom: 0;
+  color: #555;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .tailieu-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tailieu-preview-box {
+    height: 280px;
+  }
+}
+
+
+/* =======================================================
+   8. LOGIN.PHP - ĐĂNG NHẬP
+======================================================= */
+
+/* Chưa có CSS */
+
+
+/* =======================================================
+   9. UPLOAD.PHP - TẢI TÀI LIỆU
+======================================================= */
+
+/* Chưa có CSS */
+
+
+/* =======================================================
+   10. FOOTER - DÙNG CHO TẤT CẢ CÁC TRANG
+======================================================= */
+
+/* Chưa có CSS */
+
+
+/* =======================================================
+   11. RESPONSIVE - GIAO DIỆN ĐIỆN THOẠI / TABLET
+======================================================= */
+
+@media (max-width: 900px) {
+  .header-content,
+  .navbar-content,
+  .container {
+    width: 92%;
+  }
+
+  .brand-title {
+    font-size: 28px;
+  }
+
+  .brand-subtitle {
+    font-size: 16px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .search-form input {
+    width: 220px;
+  }
+}
