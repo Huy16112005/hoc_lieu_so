@@ -13,7 +13,6 @@ a {
   text-decoration: none;
 }
 
-
 /* =======================================================
    2. HEADER - DÙNG CHO TẤT CẢ CÁC TRANG
 ======================================================= */
@@ -71,6 +70,28 @@ a {
   font-weight: bold;
 }
 
+.ctu-logo {
+  width: 86px;
+  height: auto;
+}
+
+.user-header {
+  background: #f1f8fc;
+  color: #0077a8;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.ctu-text {
+  color: #2b5daa;
+  font-weight: 800;
+}
+
+.system-text {
+  color: #28a9e1;
+  font-weight: 700;
+}
 
 /* =======================================================
    3. THANH MENU - DÙNG CHO TẤT CẢ CÁC TRANG
@@ -96,7 +117,6 @@ a {
 .navbar a.active {
   background: #0798cc;
 }
-
 
 /* =======================================================
    4. BỐ CỤC CHUNG - CARD, CONTAINER, BUTTON
@@ -147,7 +167,6 @@ a {
   color: #777;
   border-top: 1px solid #ddd;
 }
-
 
 /* =======================================================
    5. INDEX.PHP - DANH MỤC HỌC PHẦN
@@ -207,7 +226,6 @@ a {
   font-size: 14px;
   margin-top: 3px;
 }
-
 
 /* =======================================================
    6. HOCPHAN.PHP - DANH SÁCH HỌC LIỆU
@@ -371,7 +389,6 @@ a {
   color: white;
 }
 
-
 /* =======================================================
    7. TAILIEU.PHP - CHI TIẾT TÀI LIỆU
 ======================================================= */
@@ -492,7 +509,6 @@ a {
   }
 }
 
-
 /* =======================================================
    8. LOGIN.PHP - ĐĂNG NHẬP
 ======================================================= */
@@ -515,38 +531,12 @@ a {
 }
 
 .login-box {
-  width: 430px;
-  max-width: 100%;
+  width: 520px;
+  max-width: 92%;
   background: white;
-  border-radius: 12px;
-  padding: 34px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
-  text-align: center;
-}
-
-.login-logo {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 16px;
-  border-radius: 10px;
-  background: #08aeea;
-  color: white;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-weight: bold;
-  font-size: 26px;
-}
-
-.login-box h2 {
-  margin: 0;
-  color: #12a8e8;
-  font-size: 28px;
-}
-
-.login-box p {
-  color: #666;
-  margin: 8px 0 24px;
+  border-radius: 14px;
+  padding: 42px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
 }
 
 .form-group {
@@ -571,7 +561,7 @@ a {
 
 .login-submit {
   width: 100%;
-  background: #08aeea;
+  background: #2b5daa;
   color: white;
   border: none;
   padding: 13px;
@@ -582,7 +572,7 @@ a {
 }
 
 .login-submit:hover {
-  background: #0798cc;
+  background: #244e90;
 }
 
 .login-error {
@@ -599,20 +589,208 @@ a {
   color: #777;
 }
 
+.login-brand {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-ctu-logo {
+  width: 110px;
+  height: auto;
+  margin-bottom: 16px;
+}
+
+.login-title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 700;
+  color: #12a8e8;
+  line-height: 1.15;
+}
+
+.login-subtitle {
+  margin-top: 8px;
+  font-size: 22px;
+  color: #666;
+  font-weight: 500;
+}
 
 /* =======================================================
    9. UPLOAD.PHP - TẢI TÀI LIỆU
 ======================================================= */
 
-/* Chưa có CSS */
+.upload-intro {
+  color: #666;
+  margin-top: 8px;
+  margin-bottom: 24px;
+}
 
+.upload-form {
+  margin-top: 20px;
+}
+
+.form-row {
+  margin-bottom: 18px;
+}
+
+.form-row label {
+  display: block;
+  font-weight: bold;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+.form-row label span {
+  color: #e74c3c;
+}
+
+.form-row input[type="text"],
+.form-row textarea,
+.form-row select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d1d7de;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: #fff;
+}
+
+.form-row textarea {
+  resize: vertical;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.share-options {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.share-options label {
+  background: #f4f8fb;
+  border: 1px solid #dbe6ef;
+  padding: 12px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.share-options input {
+  margin-right: 8px;
+}
+
+.upload-dropbox {
+  border: 2px dashed #08aeea;
+  background: linear-gradient(135deg, #f0fbff, #fff7ef);
+  border-radius: 14px;
+  padding: 34px;
+  text-align: center;
+}
+
+.upload-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  background: #08aeea;
+  color: white;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.upload-dropbox p {
+  margin: 0 0 16px;
+  color: #555;
+  font-weight: bold;
+}
+
+.upload-dropbox input[type="file"] {
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  max-width: 100%;
+}
+
+.upload-note {
+  margin-top: 10px;
+  color: #777;
+  font-size: 14px;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.upload-submit {
+  background: #08aeea;
+  color: white;
+  border: none;
+  padding: 13px 26px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.upload-submit:hover {
+  background: #0798cc;
+}
+
+.upload-cancel {
+  background: #eef2f5;
+  color: #555;
+  padding: 13px 26px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.upload-success {
+  background: #e7f8ef;
+  color: #1e8449;
+  border-left: 5px solid #2ecc71;
+  padding: 13px 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+.upload-error {
+  background: #ffecec;
+  color: #c0392b;
+  border-left: 5px solid #e74c3c;
+  padding: 13px 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .upload-actions {
+    flex-direction: column;
+  }
+
+  .upload-submit,
+  .upload-cancel {
+    text-align: center;
+  }
+}
 
 /* =======================================================
    10. FOOTER - DÙNG CHO TẤT CẢ CÁC TRANG
 ======================================================= */
 
 /* Chưa có CSS */
-
 
 /* =======================================================
    11. RESPONSIVE - GIAO DIỆN ĐIỆN THOẠI / TABLET
@@ -641,5 +819,22 @@ a {
 
   .search-form input {
     width: 220px;
+  }
+
+  .login-box {
+    width: 95%;
+    padding: 28px;
+  }
+
+  .login-ctu-logo {
+    width: 80px;
+  }
+
+  .login-title {
+    font-size: 32px;
+  }
+
+  .login-subtitle {
+    font-size: 18px;
   }
 }

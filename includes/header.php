@@ -1,29 +1,32 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="assets/css/style.css">
-<title>CTU Learning Resources</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <title>CTU Learning Resources</title>
 </head>
+
 <body>
-<div class="header">
-    <div class="header-content">
-        <div class="brand">
-            <div class="logo">
-                CTU
-            </div>
-            <div>
-                <h1 class="brand-title">
-                    CTU Learning Resources
-                </h1>
-                <div class="brand-subtitle">
-                    Hệ thống lưu trữ, quản lý và chia sẻ học liệu số
+    <div class="header">
+        <div class="header-content">
+            <div class="brand">
+                <img src="assets/images/logo-ctu.png" class="ctu-logo" alt="CTU Logo">
+                <div>
+                    <h1 class="brand-title">
+                        <span class="ctu-text">CTU</span>
+                        <span class="system-text">Learning Resources</span>
+                    </h1>
+                    <div class="brand-subtitle">Hệ thống học liệu số</div>
                 </div>
             </div>
+            <?php if (isset($_SESSION['ho_ten'])): ?>
+                <div class="user-header">
+                    Xin chào, <?php echo htmlspecialchars($_SESSION['ho_ten']); ?>
+                </div>
+            <?php else: ?>
+                <a href="login.php" class="login-btn">Đăng nhập</a>
+            <?php endif; ?>
         </div>
-        <a href="login.php" class="login-btn">
-            Đăng nhập
-        </a>
     </div>
-</div>

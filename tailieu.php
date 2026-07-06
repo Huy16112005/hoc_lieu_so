@@ -9,10 +9,51 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 
 $ma_tai_lieu = intval($_GET['id']);
 
-$update_view = "UPDATE tai_lieu SET luot_xem = luot_xem + 1 WHERE ma_tai_lieu = ?";
-$stmt_update = mysqli_prepare($conn, $update_view);
-mysqli_stmt_bind_param($stmt_update, "i", $ma_tai_lieu);
-mysqli_stmt_execute($stmt_update);
+// Kiểm tra và tăng lượt xem tài liệu
+
+$ma_nguoi_dung = $_SESSION['ma_nguoi_dung'];
+
+$sql_check_view = "
+    SELECT thoi_gian_xem
+    FROM lich_su_xem
+    WHERE ma_tai_lieu = ?
+      AND ma_nguoi_dung = ?
+    ORDER BY thoi_gian_xem DESC
+    LIMIT 1
+";
+
+$stmt_check_view = mysqli_prepare($conn, $sql_check_view);
+mysqli_stmt_bind_param($stmt_check_view, "ii", $ma_tai_lieu, $ma_nguoi_dung);
+mysqli_stmt_execute($stmt_check_view);
+$result_check_view = mysqli_stmt_get_result($stmt_check_view);
+$last_view = mysqli_fetch_assoc($result_check_view);
+
+$duoc_tinh_luot_xem = false;
+
+if (!$last_view) {
+    $duoc_tinh_luot_xem = true;
+} else {
+    $lan_xem_cuoi = strtotime($last_view['thoi_gian_xem']);
+    $hien_tai = time();
+
+    if (($hien_tai - $lan_xem_cuoi) >= 3600) {
+        $duoc_tinh_luot_xem = true;
+    }
+}
+
+if ($duoc_tinh_luot_xem) {
+    $sql_update_view = "UPDATE tai_lieu SET luot_xem = luot_xem + 1 WHERE ma_tai_lieu = ?";
+    $stmt_update_view = mysqli_prepare($conn, $sql_update_view);
+    mysqli_stmt_bind_param($stmt_update_view, "i", $ma_tai_lieu);
+    mysqli_stmt_execute($stmt_update_view);
+
+    $sql_insert_view = "INSERT INTO lich_su_xem (ma_tai_lieu, ma_nguoi_dung) VALUES (?, ?)";
+    $stmt_insert_view = mysqli_prepare($conn, $sql_insert_view);
+    mysqli_stmt_bind_param($stmt_insert_view, "ii", $ma_tai_lieu, $ma_nguoi_dung);
+    mysqli_stmt_execute($stmt_insert_view);
+}
+
+// Lấy thông tin tài liệu
 
 $sql = "
     SELECT 
@@ -114,7 +155,7 @@ include "includes/navbar.php";
                         Mở tài liệu
                     </a>
 
-                    <a href="<?php echo htmlspecialchars($tai_lieu['ten_file_luu']); ?>" download class="btn-download-file">
+                    <a href="download.php?id=<?php echo $tai_lieu['ma_tai_lieu']; ?>" class="btn-download-file">
                         Tải xuống
                     </a>
                 </div>
