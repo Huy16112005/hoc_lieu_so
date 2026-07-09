@@ -1,3 +1,3 @@
 <?php
 echo password_hash("123456", PASSWORD_DEFAULT);
-?>
+?>$2y$10$0iVF7E8SXScJ9ZGTUAZ7o.GzFxi8EUH3x159ve8LFbPBXLjeONIJS
