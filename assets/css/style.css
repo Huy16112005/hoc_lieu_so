@@ -787,13 +787,235 @@ a {
 }
 
 /* =======================================================
-   10. FOOTER - DÙNG CHO TẤT CẢ CÁC TRANG
+   10. TAILIEUCUATOI.PHP - KHO HỌC LIỆU CỦA TÔI
+======================================================= */
+
+
+.mydoc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.mydoc-header h2 {
+  margin: 0;
+}
+
+.mydoc-header p {
+  margin: 8px 0 0;
+  color: #666;
+}
+
+.mydoc-upload-btn {
+  background: #08aeea;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.mydoc-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin: 24px 0;
+}
+
+.mydoc-stat-card {
+  background: linear-gradient(135deg, #f0fbff, #fff7ef);
+  border: 1px solid #e5eef5;
+  border-radius: 14px;
+  padding: 18px;
+  text-align: center;
+}
+
+.mydoc-stat-card span {
+  font-size: 25px;
+}
+
+.mydoc-stat-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 26px;
+  color: #2b5daa;
+}
+
+.mydoc-stat-card p {
+  margin: 4px 0 0;
+  color: #666;
+  font-weight: bold;
+}
+
+.mydoc-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin: 28px 0;
+}
+
+.mydoc-filter {
+  display: flex;
+  gap: 8px;
+}
+
+.mydoc-filter a {
+  background: #eef2f5;
+  color: #555;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.mydoc-filter a.active,
+.mydoc-filter a:hover {
+  background: #08aeea;
+  color: white;
+}
+
+.mydoc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mydoc-item {
+  display: grid;
+  grid-template-columns: 120px 1fr 210px;
+  gap: 18px;
+  border: 1px solid #e5e9ef;
+  border-radius: 14px;
+  padding: 16px;
+  background: white;
+}
+
+.mydoc-item:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+}
+
+.mydoc-file-box {
+  background: #e9eef3;
+  border-radius: 14px;
+  padding: 12px;
+  height: 130px;
+}
+
+.mydoc-file-icon {
+  height: 100%;
+  background: white;
+  border-radius: 8px;
+  color: #b7c0c9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+}
+
+.mydoc-title {
+  display: block;
+  color: #1a73e8;
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.mydoc-meta {
+  color: #666;
+  margin-top: 5px;
+  font-size: 14px;
+}
+
+.mydoc-stats-line {
+  margin-top: 10px;
+  color: #555;
+  font-size: 14px;
+}
+
+.mydoc-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.status-badge {
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.status-badge.public {
+  background: #e7f8ef;
+  color: #1e8449;
+}
+
+.status-badge.private {
+  background: #fff3df;
+  color: #d98200;
+}
+
+.mydoc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.mydoc-actions button {
+  border: none;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-change {
+  background: #eef6ff;
+  color: #2b5daa;
+}
+
+.btn-delete {
+  background: #ffecec;
+  color: #c0392b;
+}
+
+@media (max-width: 900px) {
+  .mydoc-header,
+  .mydoc-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mydoc-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mydoc-item {
+    grid-template-columns: 1fr;
+  }
+
+  .mydoc-side {
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
+/* =======================================================
+   11. TRANGCANHAN.PHP
+======================================================= */
+
+/* =======================================================
+   12. FOOTER - DÙNG CHO TẤT CẢ CÁC TRANG
 ======================================================= */
 
 /* Chưa có CSS */
 
 /* =======================================================
-   11. RESPONSIVE - GIAO DIỆN ĐIỆN THOẠI / TABLET
+   13. RESPONSIVE - GIAO DIỆN ĐIỆN THOẠI / TABLET
 ======================================================= */
 
 @media (max-width: 900px) {

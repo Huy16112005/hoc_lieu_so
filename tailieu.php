@@ -99,7 +99,7 @@ mysqli_stmt_bind_param($stmt_bl, "i", $ma_tai_lieu);
 mysqli_stmt_execute($stmt_bl);
 $result_binh_luan = mysqli_stmt_get_result($stmt_bl);
 
-function formatFileSize($bytes)
+function formatFileSize(int $bytes): string
 {
     if ($bytes >= 1048576) {
         return round($bytes / 1048576, 1) . " MB";
