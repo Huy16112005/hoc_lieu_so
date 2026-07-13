@@ -135,7 +135,10 @@ include "includes/navbar.php";
 <div class="container">
     <div class="card">
         <div class="hocphan-heading">
-            <a href="index.php" class="back-link">← Quay lại danh mục học phần</a>
+            <a href="index.php" class="back-link">
+                <i class="bi bi-chevron-left"></i>
+                <span>Danh sách học phần</span>
+            </a>
 
             <h2><?php echo htmlspecialchars($hocphan['ten_hoc_phan']); ?></h2>
 

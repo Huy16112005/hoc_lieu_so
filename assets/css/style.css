@@ -123,8 +123,9 @@ a {
 ======================================================= */
 
 .container {
-  width: 78%;
-  margin: 48px auto;
+    width: 78% !important;
+    max-width: none !important;
+    margin: 48px auto;
 }
 
 .card {
@@ -238,10 +239,22 @@ a {
 }
 
 .back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-bottom: 18px;
-  color: #f39c12;
-  font-weight: bold;
+  color: #2b5daa;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link svg {
+  flex-shrink: 0;
+}
+
+.back-link:hover {
+  color: #168fc7;
 }
 
 .hocphan-code {
@@ -272,27 +285,34 @@ a {
 .document-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 24px;
+  gap: 22px;
 }
 
 .document-card {
-  background: #fff;
-  border-radius: 12px;
+  background: #f8fbfe;
+  border: 1px solid #d5e0e9;
+  border-radius: 14px;
+  padding: 12px;
   overflow: hidden;
-  transition: 0.2s;
+  box-shadow: 0 2px 8px rgba(43, 93, 170, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .document-card:hover {
   transform: translateY(-3px);
+  border-color: #9fc5df;
+  box-shadow: 0 8px 20px rgba(43, 93, 170, 0.14);
 }
 
 .document-preview {
   position: relative;
   display: block;
-  background: #e9eef3;
-  border-radius: 16px;
-  padding: 14px;
-  height: 170px;
+  height: 150px;
+  padding: 10px;
+  background: #e8eef3;
+  border: 1px solid #dce5ec;
+  border-radius: 11px;
 }
 
 .preview-paper {
@@ -323,7 +343,7 @@ a {
 }
 
 .document-card-body {
-  padding: 12px 4px 0;
+  padding: 13px 2px 3px;
 }
 
 .document-card-title {
@@ -790,7 +810,6 @@ a {
    10. TAILIEUCUATOI.PHP - KHO HỌC LIỆU CỦA TÔI
 ======================================================= */
 
-
 .mydoc-header {
   display: flex;
   justify-content: space-between;
@@ -857,49 +876,61 @@ a {
   margin: 28px 0;
 }
 
-.mydoc-filter {
-  display: flex;
-  gap: 8px;
+.mydoc-filter-form {
+  margin: 0;
 }
 
-.mydoc-filter a {
-  background: #eef2f5;
-  color: #555;
-  padding: 10px 14px;
+.mydoc-filter-form select {
+  height: 38px;
+  min-width: 165px;
+  padding: 0 38px 0 12px;
+  border: 1px solid #d5dee7;
   border-radius: 8px;
-  font-weight: bold;
-}
-
-.mydoc-filter a.active,
-.mydoc-filter a:hover {
-  background: #08aeea;
-  color: white;
+  background: white;
+  color: #444;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .mydoc-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 22px;
 }
 
 .mydoc-item {
   display: grid;
-  grid-template-columns: 120px 1fr 210px;
-  gap: 18px;
-  border: 1px solid #e5e9ef;
+  grid-template-columns: 140px 1fr 170px;
+  gap: 20px;
+  background: #f8fbfe;
+  border: 1px solid #d5e0e9;
   border-radius: 14px;
-  padding: 16px;
-  background: white;
+  padding: 18px;
+  box-shadow: 0 2px 8px rgba(43, 93, 170, 0.06);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .mydoc-item:hover {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+  transform: translateY(-3px);
+  border-color: #9fc5df;
+  box-shadow: 0 8px 20px rgba(43, 93, 170, 0.14);
+}
+
+.mydoc-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
 }
 
 .mydoc-file-box {
-  background: #e9eef3;
-  border-radius: 14px;
-  padding: 12px;
+  background: #e8eef3;
+  border: 1px solid #dce5ec;
+  border-radius: 11px;
+  padding: 10px;
   height: 130px;
 }
 
@@ -915,11 +946,11 @@ a {
 }
 
 .mydoc-title {
-  display: block;
   color: #1a73e8;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: bold;
   margin-bottom: 8px;
+  line-height: 1.4;
 }
 
 .mydoc-meta {
@@ -942,45 +973,90 @@ a {
 }
 
 .status-badge {
-  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 18px;
+
   border-radius: 999px;
-  font-weight: bold;
-  font-size: 13px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.badge-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .status-badge.public {
-  background: #e7f8ef;
-  color: #1e8449;
+  background: #edf9f2;
+  color: #14824b;
+}
+
+.status-badge.public .badge-dot {
+  background: #2ecc71;
 }
 
 .status-badge.private {
-  background: #fff3df;
-  color: #d98200;
+  background: #fff5e8;
+  color: #d97a00;
+}
+
+.status-badge.private .badge-dot {
+  background: #f39c12;
 }
 
 .mydoc-actions {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
 }
 
+.mydoc-actions form {
+  margin: 0;
+}
+
+.mydoc-actions a,
 .mydoc-actions button {
-  border: none;
-  padding: 9px 12px;
-  border-radius: 7px;
-  font-weight: bold;
+  min-width: 150px;
+  height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   cursor: pointer;
+  transition: 0.2s;
 }
 
-.btn-change {
-  background: #eef6ff;
-  color: #2b5daa;
+.btn-change{
+    background:#eef6ff;
+    border:1px solid #b7d2f0;
+    color:#2b5daa;
+    font-weight:600;
 }
 
-.btn-delete {
-  background: #ffecec;
-  color: #c0392b;
+.btn-delete{
+    background:#ffecec;
+    border:1px solid #f0b6b6;
+    color:#d63b3b;
+    font-weight:600;
+}
+
+.btn-change:hover{
+    background:#dcecff;
+    border-color:#8fbce7;
+}
+
+.btn-delete:hover{
+    background:#ffdede;
+    border-color:#e99c9c;
 }
 
 @media (max-width: 900px) {
@@ -1060,3 +1136,92 @@ a {
     font-size: 18px;
   }
 }
+
+/* Toast thông báo kiểu Google */
+
+#toast-app {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 9999;
+}
+
+.google-toast {
+  min-width: 300px;
+  max-width: 460px;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #323232;
+  color: white;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.24);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.toast-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.google-toast.success .toast-dot {
+  background: #34a853;
+}
+
+.google-toast.error .toast-dot {
+  background: #ea4335;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  color: #8ab4f8;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 8px;
+}
+
+.toast-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (max-width: 600px) {
+  #toast-app {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .google-toast {
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+}
+/* Toast thông báo kiểu Google */

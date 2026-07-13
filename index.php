@@ -53,7 +53,7 @@ include "includes/navbar.php";
 <div class="container">
     <div class="card">
         <div class="card-header">
-            <h2>Danh mục học phần</h2>
+            <h2>Danh sách học phần</h2>
             <form method="GET" action="index.php" class="search-form">
                 <input
                     type="text"

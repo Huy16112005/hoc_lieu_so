@@ -70,13 +70,16 @@ $sql = "
     LEFT JOIN loai_tai_lieu ltl ON tl.ma_loai_tai_lieu = ltl.ma_loai_tai_lieu
     LEFT JOIN danh_gia dg ON tl.ma_tai_lieu = dg.ma_tai_lieu
     WHERE tl.ma_tai_lieu = ?
-      AND tl.che_do_chia_se = 'cong_khai'
-      AND tl.trang_thai_duyet = 'da_duyet'
+    AND tl.trang_thai_duyet = 'da_duyet'
+    AND (
+        tl.che_do_chia_se = 'cong_khai'
+        OR tl.ma_nguoi_dung = ?
+    )
     GROUP BY tl.ma_tai_lieu
 ";
 
 $stmt = mysqli_prepare($conn, $sql);
-mysqli_stmt_bind_param($stmt, "i", $ma_tai_lieu);
+mysqli_stmt_bind_param($stmt, "ii", $ma_tai_lieu, $_SESSION["ma_nguoi_dung"]);
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $tai_lieu = mysqli_fetch_assoc($result);
@@ -113,8 +116,24 @@ include "includes/navbar.php";
 
 <div class="container">
     <div class="card">
-        <a href="hocphan.php?id=<?php echo $tai_lieu['ma_hoc_phan']; ?>" class="back-link">
-            ← Quay lại học phần
+        <?php
+        $from = $_GET["from"] ?? "hocphan";
+
+        if ($from == "mydoc") {
+            $backLink = "tailieucuatoi.php";
+        } else {
+            $backLink = "hocphan.php?id=" . $tai_lieu["ma_hoc_phan"];
+        }
+        ?>
+
+        <a href="<?php echo $backLink; ?>" class="back-link">
+            <i class="bi bi-chevron-left"></i>
+
+            <?php if ($from == "mydoc"): ?>
+                <span>Kho học liệu của tôi</span>
+            <?php else: ?>
+                <span>Danh sách học liệu</span>
+            <?php endif; ?>
         </a>
 
         <div class="tailieu-layout">
