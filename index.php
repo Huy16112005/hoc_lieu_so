@@ -23,7 +23,7 @@ if ($tu_khoa != "") {
     ";
 
     $stmt = mysqli_prepare($conn, $sql);
-    $search = "%".$tu_khoa."%";
+    $search = "%" . $tu_khoa . "%";
     mysqli_stmt_bind_param($stmt, "ss", $search, $search);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
@@ -67,11 +67,16 @@ include "includes/navbar.php";
             </form>
         </div>
 
-        <?php if(mysqli_num_rows($result)>0): ?>
-            <?php while($row=mysqli_fetch_assoc($result)): ?>
-                <div class="course-row">
+        <?php if (mysqli_num_rows($result) > 0): ?>
+            <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                <div
+                    class="course-row"
+                    data-href="hocphan.php?id=<?php echo $row["ma_hoc_phan"]; ?>"
+                    tabindex="0"
+                    role="link">
                     <div class="course-left">
-                        <div class="folder">                            📁
+                        <div class="folder">
+                            <i class="bi bi-folder2-open"></i>
                         </div>
                         <div>
                             <div class="course-name">
@@ -103,6 +108,26 @@ include "includes/navbar.php";
         <?php endif; ?>
     </div>
 </div>
+
+<script>
+    document.querySelectorAll(".course-row[data-href]").forEach(function(card) {
+        card.addEventListener("click", function(event) {
+            // Nếu người dùng bấm trực tiếp vào liên kết thì để liên kết tự xử lý
+            if (event.target.closest("a")) {
+                return;
+            }
+
+            window.location.href = this.dataset.href;
+        });
+
+        card.addEventListener("keydown", function(event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                window.location.href = this.dataset.href;
+            }
+        });
+    });
+</script>
 
 <?php
 include "includes/footer.php";

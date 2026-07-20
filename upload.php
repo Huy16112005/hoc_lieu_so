@@ -2,10 +2,20 @@
 include "includes/auth.php";
 include "config/database.php";
 
-$thong_bao = "";
+$thong_bao = $_SESSION["flash_success"] ?? "";
+unset($_SESSION["flash_success"]);
+
 $loi = "";
 
-$sql_hp = "SELECT ma_hoc_phan, ma_hoc_phan_truong, ten_hoc_phan FROM hoc_phan ORDER BY ten_hoc_phan ASC";
+$sql_hp = "
+    SELECT
+        ma_hoc_phan,
+        ma_hoc_phan_truong,
+        ten_hoc_phan
+    FROM hoc_phan
+    ORDER BY ten_hoc_phan ASC
+";
+
 $result_hp = mysqli_query($conn, $sql_hp);
 
 $sql_loai = "SELECT ma_loai_tai_lieu, ten_loai_tai_lieu FROM loai_tai_lieu ORDER BY ten_loai_tai_lieu ASC";
@@ -69,9 +79,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 );
 
                 if (mysqli_stmt_execute($stmt)) {
-                    $thong_bao = "Tải tài liệu lên thành công.";
+                    mysqli_stmt_close($stmt);
+
+                    $_SESSION["flash_success"] =
+                        "Tải tài liệu lên thành công.";
+
+                    header("Location: upload.php");
+                    exit();
                 } else {
-                    $loi = "Không thể lưu thông tin tài liệu vào cơ sở dữ liệu.";
+                    $loi =
+                        "Không thể lưu thông tin tài liệu vào cơ sở dữ liệu.";
                 }
             } else {
                 $loi = "Không thể lưu tệp vào thư mục uploads.";
@@ -88,14 +105,6 @@ include "includes/navbar.php";
     <div class="card">
         <h2>Tải lên tài liệu</h2>
         <p class="upload-intro">Chia sẻ học liệu với cộng đồng sinh viên hoặc lưu trữ riêng tư cho cá nhân.</p>
-
-        <?php if ($thong_bao != ""): ?>
-            <div class="upload-success"><?php echo htmlspecialchars($thong_bao); ?></div>
-        <?php endif; ?>
-
-        <?php if ($loi != ""): ?>
-            <div class="upload-error"><?php echo htmlspecialchars($loi); ?></div>
-        <?php endif; ?>
 
         <form method="POST" action="upload.php" enctype="multipart/form-data" class="upload-form">
             <div class="form-row">
@@ -169,5 +178,38 @@ include "includes/navbar.php";
         </form>
     </div>
 </div>
+
+<?php if ($thong_bao !== "" || $loi !== ""): ?>
+    <div
+        id="toast-app"
+        data-message="<?php echo htmlspecialchars(
+                            $thong_bao !== "" ? $thong_bao : $loi,
+                            ENT_QUOTES,
+                            "UTF-8"
+                        ); ?>"
+        data-type="<?php echo $thong_bao !== "" ? "success" : "error"; ?>">
+        <transition name="toast">
+            <div
+                v-if="visible"
+                :class="['google-toast', type]">
+                <span class="toast-dot"></span>
+
+                <span class="toast-message">
+                    {{ message }}
+                </span>
+
+                <button
+                    type="button"
+                    class="toast-close"
+                    @click="visible = false">
+                    Đóng
+                </button>
+            </div>
+        </transition>
+    </div>
+<?php endif; ?>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="assets/js/toast.js"></script>
 
 <?php include "includes/footer.php"; ?>

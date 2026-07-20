@@ -8,6 +8,7 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 }
 
 $ma_tai_lieu = intval($_GET['id']);
+$from = $_GET["from"] ?? $_POST["from"] ?? "hocphan";
 
 // Kiểm tra và tăng lượt xem tài liệu
 
@@ -89,6 +90,71 @@ if (!$tai_lieu) {
     exit();
 }
 
+// xử lý yêu thích
+if ($_SERVER["REQUEST_METHOD"] == "POST" && ($_POST["hanh_dong"] ?? "") == "doi_yeu_thich") {
+    $sql_check_favorite = "
+        SELECT ma_yeu_thich
+        FROM tai_lieu_yeu_thich
+        WHERE ma_nguoi_dung = ?
+          AND ma_tai_lieu = ?
+        LIMIT 1
+    ";
+
+    $stmt_check_favorite = mysqli_prepare($conn, $sql_check_favorite);
+    mysqli_stmt_bind_param($stmt_check_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
+    mysqli_stmt_execute($stmt_check_favorite);
+    $result_check_favorite = mysqli_stmt_get_result($stmt_check_favorite);
+
+    if (mysqli_num_rows($result_check_favorite) > 0) {
+        $sql_delete_favorite = "
+            DELETE FROM tai_lieu_yeu_thich
+            WHERE ma_nguoi_dung = ?
+              AND ma_tai_lieu = ?
+        ";
+
+        $stmt_delete_favorite = mysqli_prepare($conn, $sql_delete_favorite);
+        mysqli_stmt_bind_param($stmt_delete_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
+        mysqli_stmt_execute($stmt_delete_favorite);
+
+        $_SESSION["flash_success"] = "Đã bỏ tài liệu khỏi danh sách yêu thích.";
+    } else {
+        $sql_insert_favorite = "
+            INSERT INTO tai_lieu_yeu_thich (ma_nguoi_dung, ma_tai_lieu)
+            VALUES (?, ?)
+        ";
+
+        $stmt_insert_favorite = mysqli_prepare($conn, $sql_insert_favorite);
+        mysqli_stmt_bind_param($stmt_insert_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
+        mysqli_stmt_execute($stmt_insert_favorite);
+
+        $_SESSION["flash_success"] = "Đã thêm tài liệu vào danh sách yêu thích.";
+    }
+
+    header(
+        "Location: tailieu.php?id=" .
+            $ma_tai_lieu .
+            "&from=" .
+            urlencode($from)
+    );
+    exit();
+}
+
+$sql_favorite = "
+    SELECT ma_yeu_thich
+    FROM tai_lieu_yeu_thich
+    WHERE ma_nguoi_dung = ?
+      AND ma_tai_lieu = ?
+    LIMIT 1
+";
+
+$stmt_favorite = mysqli_prepare($conn, $sql_favorite);
+mysqli_stmt_bind_param($stmt_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
+mysqli_stmt_execute($stmt_favorite);
+$result_favorite = mysqli_stmt_get_result($stmt_favorite);
+
+$da_yeu_thich = mysqli_num_rows($result_favorite) > 0;
+// xử lý yêu thích xong
+
 $sql_binh_luan = "
     SELECT bl.noi_dung, bl.ngay_binh_luan, nd.ho_ten
     FROM binh_luan bl
@@ -117,10 +183,10 @@ include "includes/navbar.php";
 <div class="container">
     <div class="card">
         <?php
-        $from = $_GET["from"] ?? "hocphan";
-
         if ($from == "mydoc") {
             $backLink = "tailieucuatoi.php";
+        } elseif ($from == "profile") {
+            $backLink = "trangcanhan.php";
         } else {
             $backLink = "hocphan.php?id=" . $tai_lieu["ma_hoc_phan"];
         }
@@ -131,22 +197,26 @@ include "includes/navbar.php";
 
             <?php if ($from == "mydoc"): ?>
                 <span>Kho học liệu của tôi</span>
+            <?php elseif ($from == "profile"): ?>
+                <span>Trang cá nhân</span>
             <?php else: ?>
                 <span>Danh sách học liệu</span>
             <?php endif; ?>
         </a>
 
         <div class="tailieu-layout">
-            <div class="tailieu-preview-box">
+            <a href="<?php echo htmlspecialchars($tai_lieu['ten_file_luu']); ?>" target="_blank" class="tailieu-preview-box">
                 <div class="tailieu-preview-paper">
                     <div class="tailieu-file-type">
                         <?php echo strtoupper(htmlspecialchars($tai_lieu['dinh_dang_file'])); ?>
                     </div>
                 </div>
-            </div>
+            </a>
 
             <div class="tailieu-info">
-                <h2><?php echo htmlspecialchars($tai_lieu['ten_tai_lieu']); ?></h2>
+                <div class="tailieu-title-row">
+                    <h2><?php echo htmlspecialchars($tai_lieu['ten_tai_lieu']); ?></h2>
+                </div>
 
                 <p class="tailieu-desc">
                     <?php echo htmlspecialchars($tai_lieu['mo_ta']); ?>
@@ -170,13 +240,21 @@ include "includes/navbar.php";
                 </div>
 
                 <div class="tailieu-actions">
-                    <a href="<?php echo htmlspecialchars($tai_lieu['ten_file_luu']); ?>" target="_blank" class="btn-open-file">
-                        Mở tài liệu
-                    </a>
 
                     <a href="download.php?id=<?php echo $tai_lieu['ma_tai_lieu']; ?>" class="btn-download-file">
                         Tải xuống
                     </a>
+                    <form method="POST" action="tailieu.php?id=<?php echo $ma_tai_lieu; ?>&from=<?php echo urlencode($from); ?>" class="favorite-form">
+                        <input type="hidden" name="hanh_dong" value="doi_yeu_thich">
+                        <input type="hidden" name="from" value="<?php echo htmlspecialchars($from); ?>">
+                        <button type="submit" class="favorite-icon-btn" title="<?php echo $da_yeu_thich ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'; ?>">
+                            <?php if ($da_yeu_thich): ?>
+                                <i class="bi bi-heart-fill"></i>
+                            <?php else: ?>
+                                <i class="bi bi-heart"></i>
+                            <?php endif; ?>
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
