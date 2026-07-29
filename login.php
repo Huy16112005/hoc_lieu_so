@@ -3,7 +3,12 @@ session_start();
 include "config/database.php";
 
 if (isset($_SESSION['ma_nguoi_dung'])) {
-    header("Location: index.php");
+    if (($_SESSION['vai_tro'] ?? '') === 'quan_tri_vien') {
+        header("Location: admin/index.php");
+    } else {
+        header("Location: index.php");
+    }
+
     exit();
 }
 
@@ -27,7 +32,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['ho_ten'] = $user['ho_ten'];
             $_SESSION['vai_tro'] = $user['vai_tro'];
 
-            header("Location: index.php");
+            if ($user['vai_tro'] === 'quan_tri_vien') {
+                header("Location: admin/index.php");
+            } else {
+                header("Location: index.php");
+            }
+
             exit();
         } else {
             $loi = "Mã số sinh viên hoặc mật khẩu không đúng.";

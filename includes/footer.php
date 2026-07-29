@@ -11,7 +11,7 @@
                 <span>Trường Đại học Cần Thơ</span>
             </a>
 
-            <a href="#" class="ctu-footer-app">
+            <a href="https://download.moodle.org/mobile?version=2025041400.03&lang=vi&siteurl=https%3A%2F%2Felearning.ctu.edu.vn" class="ctu-footer-app">
                 Get the mobile app
             </a>
 

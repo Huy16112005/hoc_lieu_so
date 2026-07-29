@@ -5,6 +5,20 @@ include "config/database.php";
 $ma_nguoi_dung = $_SESSION["ma_nguoi_dung"];
 $tu_khoa = isset($_GET["q"]) ? trim($_GET["q"]) : "";
 $loc = isset($_GET["loc"]) ? $_GET["loc"] : "tat_ca";
+
+$cac_bo_loc_hop_le = [
+    "tat_ca",
+    "cong_khai",
+    "rieng_tu",
+    "cho_duyet",
+    "da_duyet",
+    "tu_choi"
+];
+
+if (!in_array($loc, $cac_bo_loc_hop_le, true)) {
+    $loc = "tat_ca";
+}
+
 $thong_bao = $_SESSION["flash_success"] ?? "";
 $loi = $_SESSION["flash_error"] ?? "";
 
@@ -38,45 +52,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (!$tai_lieu_check) {
         $_SESSION["flash_error"] =
             "Bạn không có quyền thao tác với tài liệu này.";
-
-        header("Location: tailieucuatoi.php");
-        exit();
-    }
-
-    if ($hanh_dong === "doi_che_do") {
-        $che_do_moi =
-            $tai_lieu_check["che_do_chia_se"] === "cong_khai"
-            ? "rieng_tu"
-            : "cong_khai";
-
-        $sql_update = "
-            UPDATE tai_lieu
-            SET che_do_chia_se = ?
-            WHERE ma_tai_lieu = ?
-              AND ma_nguoi_dung = ?
-        ";
-
-        $stmt_update = mysqli_prepare($conn, $sql_update);
-        mysqli_stmt_bind_param(
-            $stmt_update,
-            "sii",
-            $che_do_moi,
-            $ma_tai_lieu,
-            $ma_nguoi_dung
-        );
-
-        if (mysqli_stmt_execute($stmt_update)) {
-            $ten_che_do =
-                $che_do_moi === "cong_khai"
-                ? "công khai"
-                : "riêng tư";
-
-            $_SESSION["flash_success"] =
-                "Đã chuyển tài liệu sang chế độ " . $ten_che_do . ".";
-        } else {
-            $_SESSION["flash_error"] =
-                "Không thể cập nhật chế độ chia sẻ.";
-        }
 
         header("Location: tailieucuatoi.php");
         exit();
@@ -164,12 +139,30 @@ if ($tu_khoa != "") {
     $params[] = $search;
 }
 
-if ($loc == "cong_khai") {
-    $sql .= " AND tl.che_do_chia_se = 'cong_khai'";
+if ($loc === "cong_khai") {
+    $sql .= "
+        AND tl.che_do_chia_se = 'cong_khai'
+        AND tl.trang_thai_duyet = 'da_duyet'
+    ";
 }
 
-if ($loc == "rieng_tu") {
-    $sql .= " AND tl.che_do_chia_se = 'rieng_tu'";
+if ($loc === "rieng_tu") {
+    $sql .= "
+        AND tl.che_do_chia_se = 'rieng_tu'
+        AND tl.trang_thai_duyet = 'da_duyet'
+    ";
+}
+
+if ($loc === "cho_duyet") {
+    $sql .= " AND tl.trang_thai_duyet = 'cho_duyet'";
+}
+
+if ($loc === "da_duyet") {
+    $sql .= " AND tl.trang_thai_duyet = 'da_duyet'";
+}
+
+if ($loc === "tu_choi") {
+    $sql .= " AND tl.trang_thai_duyet = 'tu_choi'";
 }
 
 $sql .= "
@@ -204,36 +197,39 @@ include "includes/navbar.php";
                 <h2>Kho học liệu của tôi</h2>
             </div>
 
-            <a href="upload.php" class="mydoc-upload-btn">+ Tải lên tài liệu</a>
+            <a href="upload.php" class="mydoc-upload-btn">
+                <i class="bi bi-cloud-arrow-up-fill"></i>
+                Tải lên tài liệu
+            </a>
         </div>
 
         <div class="mydoc-stats">
             <div class="mydoc-stat-card">
-                <span>📚</span>
+                <i class="bi bi-file-earmark-text mydoc-stat-icon"></i>
                 <strong><?php echo $thong_ke["tong_tai_lieu"] ?? 0; ?></strong>
                 <p>Tài liệu</p>
             </div>
 
             <div class="mydoc-stat-card">
-                <span>🌐</span>
+                <i class="bi bi-globe2 mydoc-stat-icon"></i>
                 <strong><?php echo $thong_ke["tong_cong_khai"] ?? 0; ?></strong>
                 <p>Công khai</p>
             </div>
 
             <div class="mydoc-stat-card">
-                <span>🔒</span>
+                <i class="bi bi-lock-fill mydoc-stat-icon"></i>
                 <strong><?php echo $thong_ke["tong_rieng_tu"] ?? 0; ?></strong>
                 <p>Riêng tư</p>
             </div>
 
             <div class="mydoc-stat-card">
-                <span>👁</span>
+                <i class="bi bi-eye-fill mydoc-stat-icon"></i>
                 <strong><?php echo $thong_ke["tong_luot_xem"] ?? 0; ?></strong>
                 <p>Lượt xem</p>
             </div>
 
             <div class="mydoc-stat-card">
-                <span>⬇</span>
+                <i class="bi bi-download mydoc-stat-icon"></i>
                 <strong><?php echo $thong_ke["tong_luot_tai"] ?? 0; ?></strong>
                 <p>Lượt tải</p>
             </div>
@@ -243,23 +239,50 @@ include "includes/navbar.php";
             <form method="GET" action="tailieucuatoi.php" class="search-form">
                 <input type="text" name="q" placeholder="Tìm tài liệu của tôi..." value="<?php echo htmlspecialchars($tu_khoa); ?>">
                 <input type="hidden" name="loc" value="<?php echo htmlspecialchars($loc); ?>">
-                <button type="submit">Tìm kiếm</button>
+                <button type="submit">
+                    <i class="bi bi-search"></i>
+                    Tìm kiếm
+                </button>
             </form>
 
             <form method="GET" action="tailieucuatoi.php" class="mydoc-filter-form">
                 <input type="hidden" name="q" value="<?php echo htmlspecialchars($tu_khoa); ?>">
 
                 <select name="loc" onchange="this.form.submit()">
-                    <option value="tat_ca" <?php echo $loc == "tat_ca" ? "selected" : ""; ?>>
+                    <option
+                        value="tat_ca"
+                        <?php echo $loc === "tat_ca" ? "selected" : ""; ?>>
                         Tất cả tài liệu
                     </option>
 
-                    <option value="cong_khai" <?php echo $loc == "cong_khai" ? "selected" : ""; ?>>
+                    <option
+                        value="cong_khai"
+                        <?php echo $loc === "cong_khai" ? "selected" : ""; ?>>
                         Công khai
                     </option>
 
-                    <option value="rieng_tu" <?php echo $loc == "rieng_tu" ? "selected" : ""; ?>>
+                    <option
+                        value="rieng_tu"
+                        <?php echo $loc === "rieng_tu" ? "selected" : ""; ?>>
                         Riêng tư
+                    </option>
+
+                    <option
+                        value="cho_duyet"
+                        <?php echo $loc === "cho_duyet" ? "selected" : ""; ?>>
+                        Chờ duyệt
+                    </option>
+
+                    <option
+                        value="da_duyet"
+                        <?php echo $loc === "da_duyet" ? "selected" : ""; ?>>
+                        Đã duyệt
+                    </option>
+
+                    <option
+                        value="tu_choi"
+                        <?php echo $loc === "tu_choi" ? "selected" : ""; ?>>
+                        Bị từ chối
                     </option>
                 </select>
             </form>
@@ -298,44 +321,77 @@ include "includes/navbar.php";
                             </div>
 
                             <div class="mydoc-stats-line">
-                                👁 <?php echo $row["luot_xem"]; ?>
-                                &nbsp; ⬇ <?php echo $row["luot_tai"]; ?>
-                                &nbsp; ⭐
-                                <?php
-                                echo $row["diem_trung_binh"]
-                                    ? $row["diem_trung_binh"] . "/5 (" . $row["so_luot_danh_gia"] . ")"
-                                    : "Chưa có đánh giá";
-                                ?>
+                                <span>
+                                    <i class="bi bi-eye"></i>
+                                    <?php echo $row["luot_xem"]; ?>
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-download"></i>
+                                    <?php echo $row["luot_tai"]; ?>
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-star-fill"></i>
+
+                                    <?php
+                                    echo $row["diem_trung_binh"]
+                                        ? $row["diem_trung_binh"]
+                                        . "/5 ("
+                                        . $row["so_luot_danh_gia"]
+                                        . ")"
+                                        : "Chưa có đánh giá";
+                                    ?>
+                                </span>
                             </div>
                         </div>
 
                         <div class="mydoc-side">
-                            <?php if ($row["che_do_chia_se"] == "cong_khai"): ?>
-                                <span class="status-badge public">
-                                    <span class="badge-dot"></span>
-                                    Công khai
-                                </span>
-                            <?php else: ?>
-                                <span class="status-badge private">
-                                    <span class="badge-dot"></span>
-                                    Riêng tư
-                                </span>
-                            <?php endif; ?>
+                            <div class="mydoc-status-group">
 
-                            <div class="mydoc-actions">
-                                <form method="POST" action="tailieucuatoi.php" onsubmit="return confirm('Bạn muốn đổi chế độ chia sẻ của tài liệu này?');">
-                                    <input type="hidden" name="ma_tai_lieu" value="<?php echo $row["ma_tai_lieu"]; ?>">
-                                    <input type="hidden" name="hanh_dong" value="doi_che_do">
-                                    <button type="submit" class="btn-change">
-                                        <?php echo $row["che_do_chia_se"] == "cong_khai" ? "Riêng tư" : "Công khai"; ?>
+                                <!-- Chế độ chia sẻ -->
+                                <div class="share-toggle-form">
+                                    <button
+                                        type="button"
+                                        class="share-toggle"
+                                        data-ma-tai-lieu="<?php echo $row["ma_tai_lieu"]; ?>">
+
+                                        <span class="share-toggle-label">
+                                            <i class="bi bi-globe2"></i>
+                                            Chia sẻ công khai
+                                        </span>
+
+                                        <span
+                                            class="switch <?php
+                                                            echo $row["che_do_chia_se"] === "cong_khai"
+                                                                ? "on"
+                                                                : "";
+                                                            ?>">
+
+                                            <span class="dot"></span>
+                                        </span>
                                     </button>
-                                </form>
+                                </div>
+                                <!-- Trạng thái kiểm duyệt -->
+                                <?php if ($row["trang_thai_duyet"] === "cho_duyet"): ?>
+                                    <span class="status-badge pending">
+                                        <i class="bi bi-clock-fill"></i>
+                                        Chờ duyệt
+                                    </span>
 
-                                <form method="POST" action="tailieucuatoi.php" onsubmit="return confirm('Bạn chắc chắn muốn xóa tài liệu này?');">
-                                    <input type="hidden" name="ma_tai_lieu" value="<?php echo $row["ma_tai_lieu"]; ?>">
-                                    <input type="hidden" name="hanh_dong" value="xoa">
-                                    <button type="submit" class="btn-delete">Xóa</button>
-                                </form>
+                                <?php elseif ($row["trang_thai_duyet"] === "da_duyet"): ?>
+                                    <span class="status-badge approved">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        Đã duyệt
+                                    </span>
+
+                                <?php elseif ($row["trang_thai_duyet"] === "tu_choi"): ?>
+                                    <span class="status-badge rejected">
+                                        <i class="bi bi-x-circle-fill"></i>
+                                        Bị từ chối
+                                    </span>
+                                <?php endif; ?>
+
                             </div>
                         </div>
                     </div>
@@ -379,5 +435,5 @@ include "includes/navbar.php";
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script src="assets/js/toast.js"></script>
-<script src="assets/js/tailieucuatoi.js"></script>
+<script src="assets/js/tailieucuatoi.js?v=3"></script>
 <?php include "includes/footer.php"; ?>

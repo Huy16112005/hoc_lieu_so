@@ -59,7 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         trang_thai_duyet, luot_xem, luot_tai,
                         ma_hoc_phan, ma_loai_tai_lieu, ma_nguoi_dung
                     )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'da_duyet', 0, 0, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'cho_duyet', 0, 0, ?, ?, ?)
                 ";
 
                 $stmt = mysqli_prepare($conn, $sql_insert);
@@ -82,7 +82,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     mysqli_stmt_close($stmt);
 
                     $_SESSION["flash_success"] =
-                        "Tải tài liệu lên thành công.";
+    "Tải tài liệu lên thành công. Tài liệu đang chờ quản trị viên duyệt.";
 
                     header("Location: upload.php");
                     exit();

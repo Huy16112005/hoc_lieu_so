@@ -188,7 +188,7 @@ $sql_lich_su = "
         hp.ten_hoc_phan,
         hp.ma_hoc_phan_truong,
         ltl.ten_loai_tai_lieu,
-        MAX(lsx.thoi_gian_xem) AS lan_xem_gan_nhat
+        lsx.thoi_gian_xem AS lan_xem_gan_nhat
     FROM lich_su_xem lsx
     INNER JOIN tai_lieu tl
         ON lsx.ma_tai_lieu = tl.ma_tai_lieu
@@ -202,16 +202,8 @@ $sql_lich_su = "
           tl.che_do_chia_se = 'cong_khai'
           OR tl.ma_nguoi_dung = ?
       )
-    GROUP BY
-        tl.ma_tai_lieu,
-        tl.ten_tai_lieu,
-        tl.dinh_dang_file,
-        tl.kich_thuoc_file,
-        hp.ten_hoc_phan,
-        hp.ma_hoc_phan_truong,
-        ltl.ten_loai_tai_lieu
-    ORDER BY lan_xem_gan_nhat DESC
-    LIMIT 6
+    ORDER BY lsx.thoi_gian_xem DESC
+    LIMIT 10
 ";
 
 $stmt_lich_su = mysqli_prepare($conn, $sql_lich_su);
