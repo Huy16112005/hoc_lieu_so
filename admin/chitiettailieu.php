@@ -15,147 +15,6 @@ if ($ma_tai_lieu <= 0) {
     exit();
 }
 
-$loi = "";
-$mo_modal_tu_choi = false;
-$ly_do_da_nhap = "";
-
-/*
-|--------------------------------------------------------------------------
-| Kiểm tra tài liệu tồn tại
-|--------------------------------------------------------------------------
-*/
-$sql_kiem_tra = "
-    SELECT
-        ma_tai_lieu,
-        trang_thai_duyet
-    FROM tai_lieu
-    WHERE ma_tai_lieu = ?
-    LIMIT 1
-";
-
-$stmt_kiem_tra = mysqli_prepare($conn, $sql_kiem_tra);
-
-mysqli_stmt_bind_param(
-    $stmt_kiem_tra,
-    "i",
-    $ma_tai_lieu
-);
-
-mysqli_stmt_execute($stmt_kiem_tra);
-
-$result_kiem_tra = mysqli_stmt_get_result($stmt_kiem_tra);
-$tai_lieu_kiem_tra = mysqli_fetch_assoc($result_kiem_tra);
-
-if (!$tai_lieu_kiem_tra) {
-    header("Location: tailieu.php?trang_thai=cho_duyet");
-    exit();
-}
-
-/*
-|--------------------------------------------------------------------------
-| Xử lý duyệt hoặc từ chối tài liệu
-|--------------------------------------------------------------------------
-*/
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $hanh_dong = $_POST["hanh_dong"] ?? "";
-
-    if ($hanh_dong === "duyet") {
-        if (
-            $tai_lieu_kiem_tra["trang_thai_duyet"]
-            !== "cho_duyet"
-        ) {
-            $loi = "Chỉ có thể duyệt tài liệu đang chờ duyệt.";
-        } else {
-            $sql_duyet = "
-                UPDATE tai_lieu
-                SET
-                    trang_thai_duyet = 'da_duyet',
-                    ly_do_tu_choi = NULL
-                WHERE ma_tai_lieu = ?
-                  AND trang_thai_duyet = 'cho_duyet'
-            ";
-
-            $stmt_duyet = mysqli_prepare($conn, $sql_duyet);
-
-            mysqli_stmt_bind_param(
-                $stmt_duyet,
-                "i",
-                $ma_tai_lieu
-            );
-
-            if (mysqli_stmt_execute($stmt_duyet)) {
-                $_SESSION["flash_success"] =
-                    "Đã duyệt tài liệu thành công.";
-
-                header(
-                    "Location: tailieu.php?trang_thai=cho_duyet"
-                );
-                exit();
-            }
-
-            $loi = "Không thể duyệt tài liệu. Vui lòng thử lại.";
-        }
-    } elseif ($hanh_dong === "tu_choi") {
-        $ly_do_da_nhap = trim(
-            $_POST["ly_do_tu_choi"] ?? ""
-        );
-
-        $mo_modal_tu_choi = true;
-
-        if (
-            $tai_lieu_kiem_tra["trang_thai_duyet"]
-            !== "cho_duyet"
-        ) {
-            $loi =
-                "Chỉ có thể từ chối tài liệu đang chờ duyệt.";
-        } elseif ($ly_do_da_nhap === "") {
-            $loi = "Vui lòng nhập lý do từ chối.";
-        } elseif (mb_strlen($ly_do_da_nhap) < 10) {
-            $loi =
-                "Lý do từ chối phải có ít nhất 10 ký tự.";
-        } elseif (mb_strlen($ly_do_da_nhap) > 1000) {
-            $loi =
-                "Lý do từ chối không được vượt quá 1.000 ký tự.";
-        } else {
-            $sql_tu_choi = "
-                UPDATE tai_lieu
-                SET
-                    trang_thai_duyet = 'tu_choi',
-                    ly_do_tu_choi = ?
-                WHERE ma_tai_lieu = ?
-                  AND trang_thai_duyet = 'cho_duyet'
-            ";
-
-            $stmt_tu_choi = mysqli_prepare(
-                $conn,
-                $sql_tu_choi
-            );
-
-            mysqli_stmt_bind_param(
-                $stmt_tu_choi,
-                "si",
-                $ly_do_da_nhap,
-                $ma_tai_lieu
-            );
-
-            if (mysqli_stmt_execute($stmt_tu_choi)) {
-                $_SESSION["flash_success"] =
-                    "Đã từ chối tài liệu và lưu lý do.";
-
-                header(
-                    "Location: tailieu.php?trang_thai=cho_duyet"
-                );
-                exit();
-            }
-
-            $loi =
-                "Không thể từ chối tài liệu. Vui lòng thử lại.";
-        }
-    } else {
-        $loi = "Thao tác không hợp lệ.";
-    }
-}
-
 /*
 |--------------------------------------------------------------------------
 | Lấy đầy đủ thông tin tài liệu
@@ -336,16 +195,6 @@ include "includes/admin-sidebar.php";
                 </strong>
             </span>
         </div>
-
-        <?php if ($loi !== ""): ?>
-            <div class="admin-detail-alert">
-                <i class="bi bi-exclamation-circle-fill"></i>
-
-                <span>
-                    <?php echo htmlspecialchars($loi); ?>
-                </span>
-            </div>
-        <?php endif; ?>
 
         <section class="admin-detail-banner">
             <div>
@@ -682,32 +531,25 @@ include "includes/admin-sidebar.php";
                         </div>
 
                         <div class="admin-review-actions">
-                            <form
-                                method="POST"
-                                class="admin-approve-form"
-                                onsubmit="return confirm(
-                                    'Bạn có chắc muốn duyệt tài liệu này?'
-                                );"
+                            <button
+                                type="button"
+                                class="admin-approve-button"
+                                id="approveDocumentButton"
+                                data-ma-tai-lieu="<?php echo intval(
+                                    $tai_lieu["ma_tai_lieu"]
+                                ); ?>"
                             >
-                                <input
-                                    type="hidden"
-                                    name="hanh_dong"
-                                    value="duyet"
-                                >
-
-                                <button
-                                    type="submit"
-                                    class="admin-approve-button"
-                                >
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    Duyệt tài liệu
-                                </button>
-                            </form>
+                                <i class="bi bi-check-circle-fill"></i>
+                                Duyệt tài liệu
+                            </button>
 
                             <button
                                 type="button"
                                 class="admin-reject-button"
                                 id="openRejectModal"
+                                data-ma-tai-lieu="<?php echo intval(
+                                    $tai_lieu["ma_tai_lieu"]
+                                ); ?>"
                             >
                                 <i class="bi bi-x-circle-fill"></i>
                                 Từ chối tài liệu
@@ -724,13 +566,9 @@ include "includes/admin-sidebar.php";
     $tai_lieu["trang_thai_duyet"] === "cho_duyet"
 ): ?>
     <div
-        class="admin-reject-modal <?php
-            echo $mo_modal_tu_choi ? "show" : "";
-        ?>"
+        class="admin-reject-modal"
         id="rejectModal"
-        aria-hidden="<?php
-            echo $mo_modal_tu_choi ? "false" : "true";
-        ?>"
+        aria-hidden="true"
     >
         <div class="admin-reject-modal-dialog">
             <div class="admin-reject-modal-header">
@@ -759,23 +597,9 @@ include "includes/admin-sidebar.php";
                 </button>
             </div>
 
-            <form method="POST">
-                <input
-                    type="hidden"
-                    name="hanh_dong"
-                    value="tu_choi"
-                >
+            <form id="rejectDocumentForm">
 
                 <div class="admin-reject-modal-body">
-                    <?php if (
-                        $loi !== ""
-                        && $mo_modal_tu_choi
-                    ): ?>
-                        <div class="admin-reject-modal-error">
-                            <i class="bi bi-exclamation-circle-fill"></i>
-                            <?php echo htmlspecialchars($loi); ?>
-                        </div>
-                    <?php endif; ?>
 
                     <label for="ly_do_tu_choi">
                         Lý do từ chối
@@ -790,9 +614,7 @@ include "includes/admin-sidebar.php";
                         minlength="10"
                         placeholder="Ví dụ: Nội dung tài liệu chưa phù hợp với học phần, tệp bị lỗi hoặc thiếu thông tin..."
                         required
-                    ><?php echo htmlspecialchars(
-                        $ly_do_da_nhap
-                    ); ?></textarea>
+                    ></textarea>
 
                     <div class="admin-reject-modal-hint">
                         <span>

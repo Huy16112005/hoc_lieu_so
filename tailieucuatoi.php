@@ -349,29 +349,39 @@ include "includes/navbar.php";
                         <div class="mydoc-side">
                             <div class="mydoc-status-group">
 
-                                <!-- Chế độ chia sẻ -->
-                                <div class="share-toggle-form">
-                                    <button
-                                        type="button"
-                                        class="share-toggle"
-                                        data-ma-tai-lieu="<?php echo $row["ma_tai_lieu"]; ?>">
+                                <!-- Chỉ hiển thị công tắc nếu tài liệu không bị từ chối -->
+                                <?php if ($row["trang_thai_duyet"] !== "tu_choi"): ?>
 
-                                        <span class="share-toggle-label">
-                                            <i class="bi bi-globe2"></i>
-                                            Chia sẻ công khai
-                                        </span>
+                                    <div class="share-toggle-form">
+                                        <button
+                                            type="button"
+                                            class="share-toggle"
+                                            data-ma-tai-lieu="<?php
+                                                                echo intval($row["ma_tai_lieu"]);
+                                                                ?>">
 
-                                        <span
-                                            class="switch <?php
-                                                            echo $row["che_do_chia_se"] === "cong_khai"
-                                                                ? "on"
-                                                                : "";
-                                                            ?>">
+                                            <span class="share-toggle-label">
+                                                <i class="bi bi-globe2"></i>
+                                                Chia sẻ công khai
+                                            </span>
 
-                                            <span class="dot"></span>
-                                        </span>
-                                    </button>
-                                </div>
+                                            <span
+                                                class="switch <?php
+                                                                echo $row["che_do_chia_se"] === "cong_khai"
+                                                                    ? "on"
+                                                                    : "";
+                                                                ?>">
+                                                <span class="dot"></span>
+                                            </span>
+                                        </button>
+                                    </div>
+
+                                <?php else: ?>
+
+                                    <!-- Giữ khoảng trống phía trên để badge nằm sát đáy card -->
+                                    <div class="share-toggle-placeholder"></div>
+
+                                <?php endif; ?>
                                 <!-- Trạng thái kiểm duyệt -->
                                 <?php if ($row["trang_thai_duyet"] === "cho_duyet"): ?>
                                     <span class="status-badge pending">

@@ -267,68 +267,212 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+/*
+|--------------------------------------------------------------------------
+| CHI TIẾT TÀI LIỆU - DUYỆT VÀ TỪ CHỐI BẰNG AJAX
+|--------------------------------------------------------------------------
+*/
 document.addEventListener("DOMContentLoaded", function () {
-    const modal = document.getElementById("rejectModal");
-    const openButton = document.getElementById("openRejectModal");
-    const closeButton = document.getElementById("closeRejectModal");
-    const cancelButton = document.getElementById("cancelRejectModal");
+    const approveButton =
+        document.getElementById("approveDocumentButton");
 
-    if (!modal || !openButton) {
-        return;
-    }
+    const rejectModal =
+        document.getElementById("rejectModal");
 
-    function openModal() {
-        modal.classList.add("show");
-        document.body.classList.add("admin-modal-open");
-
-        const textarea = modal.querySelector("textarea");
-
-        if (textarea) {
-            textarea.focus();
-        }
-    }
-
-    function closeModal() {
-        modal.classList.remove("show");
-        document.body.classList.remove("admin-modal-open");
-    }
-
-    openButton.addEventListener("click", openModal);
-
-    closeButton?.addEventListener("click", closeModal);
-    cancelButton?.addEventListener("click", closeModal);
-
-    modal.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            closeModal();
-        }
-    });
-
-    document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-            closeModal();
-        }
-    });
-});
-
-// trang chi tiết tài liệu
-document.addEventListener("DOMContentLoaded", function () {
-    const rejectModal = document.getElementById("rejectModal");
     const openRejectButton =
         document.getElementById("openRejectModal");
+
     const closeRejectButton =
         document.getElementById("closeRejectModal");
+
     const cancelRejectButton =
         document.getElementById("cancelRejectModal");
+
+    const rejectForm =
+        document.getElementById("rejectDocumentForm");
+
     const rejectTextarea =
         document.getElementById("ly_do_tu_choi");
+
     const rejectReasonCount =
         document.getElementById("rejectReasonCount");
 
-    if (!rejectModal) {
-        return;
+    /*
+    |--------------------------------------------------------------------------
+    | Toast thông báo
+    |--------------------------------------------------------------------------
+    */
+    function showAdminToast(message, type = "success") {
+        document.querySelector(".admin-ajax-toast")?.remove();
+
+        const toast = document.createElement("div");
+
+        toast.className =
+            `admin-ajax-toast admin-ajax-toast-${type}`;
+
+        const icon = document.createElement("i");
+
+        icon.className =
+            type === "success"
+                ? "bi bi-check-circle-fill"
+                : "bi bi-exclamation-circle-fill";
+
+        const text = document.createElement("span");
+        text.textContent = message;
+
+        toast.append(icon, text);
+        document.body.appendChild(toast);
+
+        requestAnimationFrame(function () {
+            toast.classList.add("show");
+        });
+
+        window.setTimeout(function () {
+            toast.classList.remove("show");
+
+            window.setTimeout(function () {
+                toast.remove();
+            }, 250);
+        }, 3000);
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gửi JSON đến API
+    |--------------------------------------------------------------------------
+    */
+    async function sendJson(url, payload) {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const responseText = await response.text();
+
+        let data;
+
+        try {
+            data = JSON.parse(responseText);
+        } catch (error) {
+            console.error("API trả về:", responseText);
+
+            throw new Error(
+                "API không trả về dữ liệu JSON hợp lệ."
+            );
+        }
+
+        if (!response.ok || !data.thanh_cong) {
+            throw new Error(
+                data.thong_bao ||
+                "Không thể thực hiện thao tác."
+            );
+        }
+
+        return data;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cập nhật badge sau khi xử lý
+    |--------------------------------------------------------------------------
+    */
+    function updateDocumentStatus(type) {
+        const statusBadge = document.querySelector(
+            ".admin-detail-banner .admin-status"
+        );
+
+        if (!statusBadge) {
+            return;
+        }
+
+        if (type === "approved") {
+            statusBadge.className =
+                "admin-status admin-status-approved";
+
+            statusBadge.innerHTML = `
+                <i class="bi bi-check-circle-fill"></i>
+                Đã duyệt
+            `;
+        } else {
+            statusBadge.className =
+                "admin-status admin-status-rejected";
+
+            statusBadge.innerHTML = `
+                <i class="bi bi-x-circle-fill"></i>
+                Đã từ chối
+            `;
+        }
+
+        document.querySelector(
+            ".admin-review-panel"
+        )?.remove();
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Duyệt tài liệu
+    |--------------------------------------------------------------------------
+    */
+    approveButton?.addEventListener(
+        "click",
+        async function () {
+            const maTaiLieu = Number(
+                approveButton.dataset.maTaiLieu
+            );
+
+            if (!maTaiLieu) {
+                showAdminToast(
+                    "Không tìm thấy mã tài liệu.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (
+                !window.confirm(
+                    "Bạn có chắc muốn duyệt tài liệu này?"
+                )
+            ) {
+                return;
+            }
+
+            approveButton.disabled = true;
+
+            try {
+                const data = await sendJson(
+                    "../api/admin/duyet-tai-lieu.php",
+                    {
+                        ma_tai_lieu: maTaiLieu
+                    }
+                );
+
+                showAdminToast(
+                    data.thong_bao,
+                    "success"
+                );
+
+                updateDocumentStatus("approved");
+            } catch (error) {
+                showAdminToast(
+                    error.message,
+                    "error"
+                );
+
+                approveButton.disabled = false;
+            }
+        }
+    );
+
+    /*
+    |--------------------------------------------------------------------------
+    | Modal từ chối
+    |--------------------------------------------------------------------------
+    */
     function updateCharacterCount() {
         if (!rejectTextarea || !rejectReasonCount) {
             return;
@@ -339,21 +483,35 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function openRejectModal() {
+        if (!rejectModal) {
+            return;
+        }
+
         rejectModal.classList.add("show");
         rejectModal.setAttribute("aria-hidden", "false");
-        document.body.classList.add("admin-modal-open");
+
+        document.body.classList.add(
+            "admin-modal-open"
+        );
+
+        updateCharacterCount();
 
         window.setTimeout(function () {
             rejectTextarea?.focus();
         }, 50);
-
-        updateCharacterCount();
     }
 
     function closeRejectModal() {
+        if (!rejectModal) {
+            return;
+        }
+
         rejectModal.classList.remove("show");
         rejectModal.setAttribute("aria-hidden", "true");
-        document.body.classList.remove("admin-modal-open");
+
+        document.body.classList.remove(
+            "admin-modal-open"
+        );
     }
 
     openRejectButton?.addEventListener(
@@ -376,24 +534,101 @@ document.addEventListener("DOMContentLoaded", function () {
         updateCharacterCount
     );
 
-    rejectModal.addEventListener("click", function (event) {
-        if (event.target === rejectModal) {
-            closeRejectModal();
-        }
-    });
+    /*
+    |--------------------------------------------------------------------------
+    | Gửi từ chối bằng JSON
+    |--------------------------------------------------------------------------
+    */
+    rejectForm?.addEventListener(
+        "submit",
+        async function (event) {
+            event.preventDefault();
 
-    document.addEventListener("keydown", function (event) {
-        if (
-            event.key === "Escape"
-            && rejectModal.classList.contains("show")
-        ) {
-            closeRejectModal();
-        }
-    });
+            const maTaiLieu = Number(
+                openRejectButton?.dataset.maTaiLieu
+            );
 
-    if (rejectModal.classList.contains("show")) {
-        document.body.classList.add("admin-modal-open");
-        updateCharacterCount();
-    }
+            const lyDo =
+                rejectTextarea?.value.trim() ?? "";
+
+            if (!maTaiLieu) {
+                showAdminToast(
+                    "Không tìm thấy mã tài liệu.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (lyDo.length < 10) {
+                showAdminToast(
+                    "Lý do từ chối phải có ít nhất 10 ký tự.",
+                    "error"
+                );
+
+                rejectTextarea?.focus();
+                return;
+            }
+
+            const submitButton =
+                rejectForm.querySelector(
+                    ".admin-reject-confirm"
+                );
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            try {
+                const data = await sendJson(
+                    "../api/admin/tu-choi-tai-lieu.php",
+                    {
+                        ma_tai_lieu: maTaiLieu,
+                        ly_do_tu_choi: lyDo
+                    }
+                );
+
+                closeRejectModal();
+
+                showAdminToast(
+                    data.thong_bao,
+                    "success"
+                );
+
+                updateDocumentStatus("rejected");
+            } catch (error) {
+                showAdminToast(
+                    error.message,
+                    "error"
+                );
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+            }
+        }
+    );
+
+    rejectModal?.addEventListener(
+        "click",
+        function (event) {
+            if (event.target === rejectModal) {
+                closeRejectModal();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "keydown",
+        function (event) {
+            if (
+                event.key === "Escape" &&
+                rejectModal?.classList.contains("show")
+            ) {
+                closeRejectModal();
+            }
+        }
+    );
+
+    updateCharacterCount();
 });
-// xong 

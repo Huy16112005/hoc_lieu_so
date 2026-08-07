@@ -59,5 +59,6 @@
 <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="vendor/jquery/jquery.min.js"></script>
 <script src="vendor/vue/vue.global.prod.js"></script>
+<script src="assets/js/thongbao.js?v=1"></script>
 </body>
 </html>
