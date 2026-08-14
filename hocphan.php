@@ -157,91 +157,176 @@ include "includes/navbar.php";
         <div class="hocphan-toolbar">
             <h3>Danh sách học liệu</h3>
 
-            <form method="GET" action="hocphan.php" class="search-form">
-                <input type="hidden" name="id" value="<?php echo $ma_hoc_phan; ?>">
+            <div
+                class="hocphan-search"
+                data-ma-hoc-phan="<?php
+                                    echo intval(
+                                        $ma_hoc_phan
+                                    );
+                                    ?>">
+                <i class="bi bi-search"></i>
 
                 <input
-                    type="text"
-                    name="q"
+                    type="search"
+                    id="hocphanSearch"
                     placeholder="Tìm tài liệu..."
-                    value="<?php echo htmlspecialchars($tu_khoa); ?>">
+                    autocomplete="off">
 
-                <button type="submit">Tìm kiếm</button>
-            </form>
+                <button
+                    type="button"
+                    id="hocphanSearchClear"
+                    class="hocphan-search-clear"
+                    aria-label="Xóa từ khóa"
+                    title="Xóa từ khóa"
+                    hidden>
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
         </div>
 
-        <?php if (mysqli_num_rows($result_tailieu) > 0): ?>
-            <div class="document-grid">
-                <?php while ($row = mysqli_fetch_assoc($result_tailieu)): ?>
-                    <div class="document-card">
-                        <a href="tailieu.php?id=<?php echo $row['ma_tai_lieu']; ?>" class="document-preview">
-                            <div class="preview-paper">
-                                <div class="preview-icon">
-                                    <?php echo strtoupper(htmlspecialchars($row['dinh_dang_file'])); ?>
+        <div id="hocphanDocumentArea">
+
+            <?php if (mysqli_num_rows($result_tailieu) > 0): ?>
+
+                <div class="document-grid">
+
+                    <?php while ($row = mysqli_fetch_assoc($result_tailieu)): ?>
+
+                        <div class="document-card">
+
+                            <a
+                                href="tailieu.php?id=<?php echo $row['ma_tai_lieu']; ?>"
+                                class="document-preview">
+                                <div class="preview-paper">
+                                    <div class="preview-icon">
+                                        <?php
+                                        echo strtoupper(
+                                            htmlspecialchars(
+                                                $row['dinh_dang_file']
+                                            )
+                                        );
+                                        ?>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <span class="page-count">
-                                <?php echo $row['luot_xem']; ?>
-                            </span>
-                        </a>
-
-                        <div class="document-card-body">
-                            <a href="tailieu.php?id=<?php echo $row['ma_tai_lieu']; ?>" class="document-card-title">
-                                <?php echo htmlspecialchars($row['ten_tai_lieu']); ?>
                             </a>
 
-                            <div class="document-card-subtitle">
-                                <?php echo htmlspecialchars($row['ten_loai_tai_lieu']); ?>
-                            </div>
+                            <div class="document-card-body">
 
-                            <div class="document-card-meta">
-                                <?php echo strtoupper(htmlspecialchars($row['dinh_dang_file'])); ?>
-                                •
-                                <?php echo formatFileSize($row['kich_thuoc_file']); ?>
-                            </div>
+                                <a
+                                    href="tailieu.php?id=<?php echo $row['ma_tai_lieu']; ?>"
+                                    class="document-card-title">
+                                    <?php
+                                    echo htmlspecialchars(
+                                        $row['ten_tai_lieu']
+                                    );
+                                    ?>
+                                </a>
 
-                            <div class="document-card-meta">
-                                Người đăng:
-                                <?php echo htmlspecialchars($row['ho_ten']); ?>
-                            </div>
+                                <div class="document-card-subtitle">
+                                    <?php
+                                    echo htmlspecialchars(
+                                        $row['ten_loai_tai_lieu']
+                                    );
+                                    ?>
+                                </div>
 
-                            <div class="document-rating">
-                                ⭐
-                                <?php
-                                echo $row['diem_trung_binh']
-                                    ? $row['diem_trung_binh'] . "/5 (" . $row['so_luot_danh_gia'] . ")"
-                                    : "Chưa có đánh giá";
-                                ?>
-                            </div>
+                                <div class="document-card-meta">
+                                    <?php
+                                    echo strtoupper(
+                                        htmlspecialchars(
+                                            $row['dinh_dang_file']
+                                        )
+                                    );
+                                    ?>
+                                    •
+                                    <?php
+                                    echo formatFileSize(
+                                        $row['kich_thuoc_file']
+                                    );
+                                    ?>
+                                </div>
 
-                            <div class="document-stats">
-                                👁 <?php echo $row['luot_xem']; ?>
-                                &nbsp; ⬇ <?php echo $row['luot_tai']; ?>
+                                <div class="document-card-meta">
+                                    Người đăng:
+                                    <?php
+                                    echo htmlspecialchars(
+                                        $row['ho_ten']
+                                    );
+                                    ?>
+                                </div>
+
+                                <div class="document-date">
+                                    <i class="bi bi-calendar3"></i>
+
+                                    <span>
+                                        <?php
+                                        echo date(
+                                            "d/m/Y",
+                                            strtotime(
+                                                $row["ngay_tai_len"]
+                                            )
+                                        );
+                                        ?>
+                                    </span>
+                                </div>
+
+                                <div class="document-rating">
+                                    <?php if ($row['diem_trung_binh']): ?>
+                                        <i class="bi bi-star-fill"></i>
+                                        <span>
+                                            <?php echo $row['diem_trung_binh']; ?>/5
+                                            (<?php echo $row['so_luot_danh_gia']; ?>)
+                                        </span>
+                                    <?php else: ?>
+                                        <i class="bi bi-star"></i>
+                                        
+                                    <?php endif; ?>
+                                </div>
+
                             </div>
                         </div>
-                    </div>
-                <?php endwhile; ?>
-            </div>
 
-            <?php if ($tong_so_trang > 1): ?>
-                <div class="pagination">
-                    <?php for ($i = 1; $i <= $tong_so_trang; $i++): ?>
-                        <a
-                            class="<?php echo $i == $trang_hien_tai ? 'active' : ''; ?>"
-                            href="hocphan.php?id=<?php echo $ma_hoc_phan; ?>&q=<?php echo urlencode($tu_khoa); ?>&page=<?php echo $i; ?>">
-                            <?php echo $i; ?>
-                        </a>
-                    <?php endfor; ?>
+                    <?php endwhile; ?>
+
                 </div>
+
+                <?php if ($tong_so_trang > 1): ?>
+
+                    <div class="pagination">
+
+                        <?php for ($i = 1; $i <= $tong_so_trang; $i++): ?>
+
+                            <a
+                                href="#"
+                                class="hocphan-page-link <?php
+                                                            echo $i == $trang_hien_tai
+                                                                ? "active"
+                                                                : "";
+                                                            ?>"
+                                data-page="<?php
+                                            echo intval($i);
+                                            ?>">
+                                <?php echo $i; ?>
+                            </a>
+
+                        <?php endfor; ?>
+
+                    </div>
+
+                <?php endif; ?>
+
+            <?php else: ?>
+
+                <div class="empty">
+                    Chưa có học liệu phù hợp trong học phần này.
+                </div>
+
             <?php endif; ?>
 
-        <?php else: ?>
-            <div class="empty">
-                Chưa có học liệu phù hợp trong học phần này.
-            </div>
-        <?php endif; ?>
+        </div>
     </div>
 </div>
+
+<script src="assets/js/hocphan.js?v=1"></script>
 
 <?php include "includes/footer.php"; ?>

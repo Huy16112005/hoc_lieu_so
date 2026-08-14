@@ -52,67 +52,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const maximumFileSize =
         50 * 1024 * 1024;
 
-    /*
-    |--------------------------------------------------------------------------
-    | Hiển thị toast không cần Vue
-    |--------------------------------------------------------------------------
-    */
-    function showUploadToast(
-        message,
-        type = "error"
-    ) {
-        document.querySelector(
-            ".upload-ajax-toast"
-        )?.remove();
-
-        const toast =
-            document.createElement("div");
-
-        toast.className =
-            `google-toast ${type} upload-ajax-toast`;
-
-        const dot =
-            document.createElement("span");
-
-        dot.className = "toast-dot";
-
-        const messageElement =
-            document.createElement("span");
-
-        messageElement.className =
-            "toast-message";
-
-        messageElement.textContent =
-            message;
-
-        const closeButton =
-            document.createElement("button");
-
-        closeButton.type = "button";
-        closeButton.className =
-            "toast-close";
-
-        closeButton.textContent = "Đóng";
-
-        closeButton.addEventListener(
-            "click",
-            function () {
-                toast.remove();
-            }
-        );
-
-        toast.append(
-            dot,
-            messageElement,
-            closeButton
-        );
-
-        document.body.appendChild(toast);
-
-        window.setTimeout(function () {
-            toast.remove();
-        }, 4500);
-    }
 
     /*
     |--------------------------------------------------------------------------
@@ -157,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
             descriptionInput.value.trim();
 
         if (title === "") {
-            showUploadToast(
+            showToast(
                 "Vui lòng nhập tên tài liệu."
             );
 
@@ -167,8 +106,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (title.length > 255) {
-            showUploadToast(
-                "Tên tài liệu không được vượt quá 255 ký tự."
+            showToast(
+                "Tên tài liệu không được vượt quá 255 ký tự.",
+                "error"
             );
 
             focusInvalidField(titleInput);
@@ -177,8 +117,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (courseSelect.value === "") {
-            showUploadToast(
-                "Vui lòng chọn học phần."
+            showToast(
+                "Vui lòng chọn học phần.",
+                "error"
             );
 
             focusInvalidField(courseSelect);
@@ -189,8 +130,9 @@ document.addEventListener("DOMContentLoaded", function () {
         if (
             documentTypeSelect.value === ""
         ) {
-            showUploadToast(
-                "Vui lòng chọn loại tài liệu."
+            showToast(
+                "Vui lòng chọn loại tài liệu.",
+                "error"
             );
 
             focusInvalidField(
@@ -201,8 +143,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         if (description.length > 2000) {
-            showUploadToast(
-                "Mô tả không được vượt quá 2.000 ký tự."
+            showToast(
+                "Mô tả không được vượt quá 2.000 ký tự.",
+                "error"
             );
 
             focusInvalidField(
@@ -220,8 +163,9 @@ document.addEventListener("DOMContentLoaded", function () {
          * Chỉnh sửa có thể giữ tệp cũ.
          */
         if (!isEditing && !selectedFile) {
-            showUploadToast(
-                "Vui lòng chọn tệp cần tải lên."
+            showToast(
+                "Vui lòng chọn tệp cần tải lên.",
+                "error"
             );
 
             focusInvalidField(fileInput);
@@ -240,8 +184,9 @@ document.addEventListener("DOMContentLoaded", function () {
                     extension
                 )
             ) {
-                showUploadToast(
-                    "Định dạng tệp không được hỗ trợ."
+                showToast(
+                    "Định dạng tệp không được hỗ trợ.",
+                    "error"
                 );
 
                 focusInvalidField(fileInput);
@@ -253,8 +198,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 selectedFile.size >
                 maximumFileSize
             ) {
-                showUploadToast(
-                    "Kích thước tệp không được vượt quá 50MB."
+                showToast(
+                    "Kích thước tệp không được vượt quá 50MB.",
+                    "error"
                 );
 
                 focusInvalidField(fileInput);
@@ -263,8 +209,9 @@ document.addEventListener("DOMContentLoaded", function () {
             }
 
             if (selectedFile.size <= 0) {
-                showUploadToast(
-                    "Tệp được chọn không hợp lệ."
+                showToast(
+                    "Tệp được chọn không hợp lệ.",
+                    "error"
                 );
 
                 focusInvalidField(fileInput);
@@ -279,8 +226,9 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
         if (!selectedShareMode) {
-            showUploadToast(
-                "Vui lòng chọn chế độ chia sẻ."
+            showToast(
+                "Vui lòng chọn chế độ chia sẻ.",
+                "error"
             );
 
             return false;
@@ -412,28 +360,17 @@ document.addEventListener("DOMContentLoaded", function () {
                     );
                 }
 
-                showUploadToast(
-                    data.thong_bao,
-                    "success"
-                );
-
                 const redirectUrl =
                     data.du_lieu
                         ?.chuyen_huong;
 
                 if (redirectUrl) {
-                    window.setTimeout(
-                        function () {
-                            window.location.href =
-                                redirectUrl;
-                        },
-                        900
-                    );
+                    window.location.href = redirectUrl;
                 }
             } catch (error) {
                 console.error(error);
 
-                showUploadToast(
+                showToast(
                     error.message
                     || "Có lỗi xảy ra, vui lòng thử lại.",
                     "error"
@@ -460,7 +397,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
     if (serverMessage) {
-        showUploadToast(
+        showToast(
             serverMessage.dataset.message,
             serverMessage.dataset.type
                 || "error"

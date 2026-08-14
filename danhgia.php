@@ -11,37 +11,6 @@ $ma_tai_lieu = intval($_GET["id"]);
 $ma_nguoi_dung = intval($_SESSION["ma_nguoi_dung"]);
 $from = $_GET["from"] ?? $_POST["from"] ?? "hocphan";
 
-// Xử lý xóa đánh giá của chính người dùng
-if (
-    $_SERVER["REQUEST_METHOD"] === "POST"
-    && ($_POST["hanh_dong"] ?? "") === "xoa_danh_gia"
-) {
-    $sql_xoa_danh_gia = "
-        DELETE FROM danh_gia
-        WHERE ma_tai_lieu = ?
-          AND ma_nguoi_dung = ?
-    ";
-
-    $stmt_xoa_danh_gia = mysqli_prepare($conn, $sql_xoa_danh_gia);
-    mysqli_stmt_bind_param(
-        $stmt_xoa_danh_gia,
-        "ii",
-        $ma_tai_lieu,
-        $ma_nguoi_dung
-    );
-    mysqli_stmt_execute($stmt_xoa_danh_gia);
-
-    $_SESSION["flash_success"] = "Đã xóa đánh giá của bạn.";
-
-    header(
-        "Location: danhgia.php?id=" .
-        $ma_tai_lieu .
-        "&from=" .
-        urlencode($from)
-    );
-    exit();
-}
-
 // Lấy thông tin tài liệu và tổng quan đánh giá
 $sql_tai_lieu = "
     SELECT
@@ -127,15 +96,21 @@ $sql_danh_gia = "
     LEFT JOIN nguoi_dung nd
         ON dg.ma_nguoi_dung = nd.ma_nguoi_dung
     WHERE dg.ma_tai_lieu = ?
-    ORDER BY dg.ngay_danh_gia DESC
+    ORDER BY
+        CASE
+            WHEN dg.ma_nguoi_dung = ? THEN 0
+            ELSE 1
+        END,
+        dg.ngay_danh_gia DESC
     LIMIT ? OFFSET ?
 ";
 
 $stmt_danh_gia = mysqli_prepare($conn, $sql_danh_gia);
 mysqli_stmt_bind_param(
     $stmt_danh_gia,
-    "iii",
+    "iiii",
     $ma_tai_lieu,
+    $ma_nguoi_dung,
     $so_danh_gia_moi_trang,
     $vi_tri_bat_dau
 );
@@ -151,8 +126,7 @@ include "includes/navbar.php";
     <div class="card rating-page">
         <a
             href="tailieu.php?id=<?php echo $ma_tai_lieu; ?>&from=<?php echo urlencode($from); ?>"
-            class="back-link"
-        >
+            class="back-link">
             <i class="bi bi-chevron-left"></i>
             <span>Quay lại</span>
         </a>
@@ -211,6 +185,12 @@ include "includes/navbar.php";
                                     ); ?>
                                 </strong>
 
+                                <?php if (intval($danh_gia["ma_nguoi_dung"]) === $ma_nguoi_dung): ?>
+                                    <span class="rating-owner-badge">
+                                        Đánh giá của bạn
+                                    </span>
+                                <?php endif; ?>
+
                                 <div class="rating-list-stars">
                                     <?php for ($i = 1; $i <= 5; $i++): ?>
                                         <?php if ($i <= intval($danh_gia["so_sao"])): ?>
@@ -234,33 +214,16 @@ include "includes/navbar.php";
                                     intval($danh_gia["ma_nguoi_dung"])
                                     === $ma_nguoi_dung
                                 ): ?>
-                                    <form
-                                        method="POST"
-                                        action="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $trang_hien_tai; ?>&from=<?php echo urlencode($from); ?>"
-                                        class="rating-delete-form"
-                                        onsubmit="return confirm('Bạn có chắc muốn xóa đánh giá này?');"
-                                    >
-                                        <input
-                                            type="hidden"
-                                            name="hanh_dong"
-                                            value="xoa_danh_gia"
-                                        >
 
-                                        <input
-                                            type="hidden"
-                                            name="from"
-                                            value="<?php echo htmlspecialchars($from); ?>"
-                                        >
+                                    <button
+                                        type="button"
+                                        class="rating-delete-btn js-rating-page-delete"
+                                        data-ma-tai-lieu="<?php echo intval($ma_tai_lieu); ?>"
+                                        title="Xóa đánh giá"
+                                        aria-label="Xóa đánh giá">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
 
-                                        <button
-                                            type="submit"
-                                            class="rating-delete-btn"
-                                            title="Xóa đánh giá"
-                                            aria-label="Xóa đánh giá"
-                                        >
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                    </form>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -294,8 +257,7 @@ include "includes/navbar.php";
                 <?php if ($trang_hien_tai > 1): ?>
                     <a
                         href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $trang_hien_tai - 1; ?>&from=<?php echo urlencode($from); ?>"
-                        title="Trang trước"
-                    >
+                        title="Trang trước">
                         <i class="bi bi-chevron-left"></i>
                     </a>
                 <?php endif; ?>
@@ -310,8 +272,7 @@ include "includes/navbar.php";
 
                 <?php if ($trang_bat_dau > 1): ?>
                     <a
-                        href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=1&from=<?php echo urlencode($from); ?>"
-                    >
+                        href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=1&from=<?php echo urlencode($from); ?>">
                         1
                     </a>
 
@@ -328,9 +289,8 @@ include "includes/navbar.php";
                     <a
                         href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $trang; ?>&from=<?php echo urlencode($from); ?>"
                         class="<?php echo $trang === $trang_hien_tai
-                            ? "active"
-                            : ""; ?>"
-                    >
+                                    ? "active"
+                                    : ""; ?>">
                         <?php echo $trang; ?>
                     </a>
                 <?php endfor; ?>
@@ -341,8 +301,7 @@ include "includes/navbar.php";
                     <?php endif; ?>
 
                     <a
-                        href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $tong_so_trang; ?>&from=<?php echo urlencode($from); ?>"
-                    >
+                        href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $tong_so_trang; ?>&from=<?php echo urlencode($from); ?>">
                         <?php echo $tong_so_trang; ?>
                     </a>
                 <?php endif; ?>
@@ -350,8 +309,7 @@ include "includes/navbar.php";
                 <?php if ($trang_hien_tai < $tong_so_trang): ?>
                     <a
                         href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&page=<?php echo $trang_hien_tai + 1; ?>&from=<?php echo urlencode($from); ?>"
-                        title="Trang sau"
-                    >
+                        title="Trang sau">
                         <i class="bi bi-chevron-right"></i>
                     </a>
                 <?php endif; ?>
@@ -359,5 +317,6 @@ include "includes/navbar.php";
         <?php endif; ?>
     </div>
 </div>
-
+<script src="assets/js/toast.js?v=2"></script>
+<script src="assets/js/danhgia.js?v=2"></script>
 <?php include "includes/footer.php"; ?>

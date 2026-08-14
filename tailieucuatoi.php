@@ -236,183 +236,178 @@ include "includes/navbar.php";
         </div>
 
         <div class="mydoc-toolbar">
-            <form method="GET" action="tailieucuatoi.php" class="search-form">
-                <input type="text" name="q" placeholder="Tìm tài liệu của tôi..." value="<?php echo htmlspecialchars($tu_khoa); ?>">
-                <input type="hidden" name="loc" value="<?php echo htmlspecialchars($loc); ?>">
-                <button type="submit">
-                    <i class="bi bi-search"></i>
-                    Tìm kiếm
+            <div class="mydoc-search">
+                <i class="bi bi-search"></i>
+
+                <input
+                    type="search"
+                    id="mydocSearch"
+                    placeholder="Tìm tài liệu của tôi..."
+                    autocomplete="off">
+
+                <button
+                    type="button"
+                    id="mydocSearchClear"
+                    class="mydoc-search-clear"
+                    title="Xóa từ khóa"
+                    aria-label="Xóa từ khóa"
+                    hidden>
+                    <i class="bi bi-x-lg"></i>
                 </button>
-            </form>
+            </div>
 
-            <form method="GET" action="tailieucuatoi.php" class="mydoc-filter-form">
-                <input type="hidden" name="q" value="<?php echo htmlspecialchars($tu_khoa); ?>">
+            <select
+                id="mydocFilter"
+                class="mydoc-filter-select">
+                <option
+                    value="tat_ca"
+                    <?php echo $loc === "tat_ca" ? "selected" : ""; ?>>
+                    Tất cả tài liệu
+                </option>
 
-                <select name="loc" onchange="this.form.submit()">
-                    <option
-                        value="tat_ca"
-                        <?php echo $loc === "tat_ca" ? "selected" : ""; ?>>
-                        Tất cả tài liệu
-                    </option>
+                <option
+                    value="cong_khai"
+                    <?php echo $loc === "cong_khai" ? "selected" : ""; ?>>
+                    Công khai
+                </option>
 
-                    <option
-                        value="cong_khai"
-                        <?php echo $loc === "cong_khai" ? "selected" : ""; ?>>
-                        Công khai
-                    </option>
+                <option
+                    value="rieng_tu"
+                    <?php echo $loc === "rieng_tu" ? "selected" : ""; ?>>
+                    Riêng tư
+                </option>
 
-                    <option
-                        value="rieng_tu"
-                        <?php echo $loc === "rieng_tu" ? "selected" : ""; ?>>
-                        Riêng tư
-                    </option>
+                <option
+                    value="cho_duyet"
+                    <?php echo $loc === "cho_duyet" ? "selected" : ""; ?>>
+                    Chờ duyệt
+                </option>
 
-                    <option
-                        value="cho_duyet"
-                        <?php echo $loc === "cho_duyet" ? "selected" : ""; ?>>
-                        Chờ duyệt
-                    </option>
+                <option
+                    value="da_duyet"
+                    <?php echo $loc === "da_duyet" ? "selected" : ""; ?>>
+                    Đã duyệt
+                </option>
 
-                    <option
-                        value="da_duyet"
-                        <?php echo $loc === "da_duyet" ? "selected" : ""; ?>>
-                        Đã duyệt
-                    </option>
-
-                    <option
-                        value="tu_choi"
-                        <?php echo $loc === "tu_choi" ? "selected" : ""; ?>>
-                        Bị từ chối
-                    </option>
-                </select>
-            </form>
+                <option
+                    value="tu_choi"
+                    <?php echo $loc === "tu_choi" ? "selected" : ""; ?>>
+                    Bị từ chối
+                </option>
+            </select>
         </div>
 
-        <?php if (mysqli_num_rows($result) > 0): ?>
-            <div class="mydoc-list">
-                <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                    <div class="mydoc-item" data-href="tailieu.php?id=<?php echo $row["ma_tai_lieu"]; ?>&from=mydoc">
-                        <div class="mydoc-file-box">
-                            <div class="mydoc-file-icon">
-                                <?php echo strtoupper(htmlspecialchars($row["dinh_dang_file"])); ?>
+        <div id="mydocDocumentArea">
+            <?php if (mysqli_num_rows($result) > 0): ?>
+
+                <div class="mydoc-list">
+                    <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                        <div class="mydoc-item" data-href="tailieu.php?id=<?php echo $row["ma_tai_lieu"]; ?>&from=mydoc">
+                            <div class="mydoc-file-box">
+                                <div class="mydoc-file-icon">
+                                    <?php echo strtoupper(htmlspecialchars($row["dinh_dang_file"])); ?>
+                                </div>
+                            </div>
+
+                            <div class="mydoc-content">
+                                <div class="mydoc-title">
+                                    <?php echo htmlspecialchars($row["ten_tai_lieu"]); ?>
+                                </div>
+
+                                <div class="mydoc-meta">
+                                    <?php echo htmlspecialchars($row["ma_hoc_phan_truong"] . " - " . $row["ten_hoc_phan"]); ?>
+                                </div>
+
+                                <div class="mydoc-meta">
+                                    <?php echo htmlspecialchars($row["ten_loai_tai_lieu"]); ?>
+                                    •
+                                    <?php echo strtoupper(htmlspecialchars($row["dinh_dang_file"])); ?>
+                                    •
+                                    <?php echo formatFileSize($row["kich_thuoc_file"]); ?>
+                                </div>
+
+                                <div class="mydoc-date">
+                                    <i class="bi bi-calendar3"></i>
+
+                                    <span>
+                                        <?php echo date("d/m/Y", strtotime($row["ngay_tai_len"])); ?>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="mydoc-side">
+                                <div class="mydoc-status-group">
+
+                                    <!-- Chỉ hiển thị công tắc nếu tài liệu không bị từ chối -->
+                                    <?php if ($row["trang_thai_duyet"] !== "tu_choi"): ?>
+
+                                        <div class="share-toggle-form">
+                                            <button
+                                                type="button"
+                                                class="share-toggle"
+                                                data-ma-tai-lieu="<?php
+                                                                    echo intval($row["ma_tai_lieu"]);
+                                                                    ?>">
+
+                                                <span class="share-toggle-label">
+                                                    <i class="bi bi-globe2"></i>
+                                                    Chia sẻ công khai
+                                                </span>
+
+                                                <span
+                                                    class="switch <?php
+                                                                    echo $row["che_do_chia_se"] === "cong_khai"
+                                                                        ? "on"
+                                                                        : "";
+                                                                    ?>">
+                                                    <span class="dot"></span>
+                                                </span>
+                                            </button>
+                                        </div>
+
+                                    <?php else: ?>
+
+                                        <!-- Giữ khoảng trống phía trên để badge nằm sát đáy card -->
+                                        <div class="share-toggle-placeholder"></div>
+
+                                    <?php endif; ?>
+                                    <!-- Trạng thái kiểm duyệt -->
+                                    <?php if ($row["trang_thai_duyet"] === "cho_duyet"): ?>
+                                        <span class="status-badge pending">
+                                            <i class="bi bi-clock-fill"></i>
+                                            Chờ duyệt
+                                        </span>
+
+                                    <?php elseif ($row["trang_thai_duyet"] === "da_duyet"): ?>
+                                        <span class="status-badge approved">
+                                            <i class="bi bi-check-circle-fill"></i>
+                                            Đã duyệt
+                                        </span>
+
+                                    <?php elseif ($row["trang_thai_duyet"] === "tu_choi"): ?>
+                                        <span class="status-badge rejected">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                            Bị từ chối
+                                        </span>
+                                    <?php endif; ?>
+
+                                </div>
                             </div>
                         </div>
+                    <?php endwhile; ?>
+                </div>
 
-                        <div class="mydoc-content">
-                            <div class="mydoc-title">
-                                <?php echo htmlspecialchars($row["ten_tai_lieu"]); ?>
-                            </div>
+            <?php else: ?>
 
-                            <div class="mydoc-meta">
-                                <?php echo htmlspecialchars($row["ma_hoc_phan_truong"] . " - " . $row["ten_hoc_phan"]); ?>
-                            </div>
+                <div class="empty">
+                    Bạn chưa có tài liệu phù hợp.
+                </div>
 
-                            <div class="mydoc-meta">
-                                <?php echo htmlspecialchars($row["ten_loai_tai_lieu"]); ?>
-                                •
-                                <?php echo strtoupper(htmlspecialchars($row["dinh_dang_file"])); ?>
-                                •
-                                <?php echo formatFileSize($row["kich_thuoc_file"]); ?>
-                            </div>
+            <?php endif; ?>
 
-                            <div class="mydoc-meta">
-                                Ngày đăng:
-                                <?php echo date("d/m/Y", strtotime($row["ngay_tai_len"])); ?>
-                            </div>
-
-                            <div class="mydoc-stats-line">
-                                <span>
-                                    <i class="bi bi-eye"></i>
-                                    <?php echo $row["luot_xem"]; ?>
-                                </span>
-
-                                <span>
-                                    <i class="bi bi-download"></i>
-                                    <?php echo $row["luot_tai"]; ?>
-                                </span>
-
-                                <span>
-                                    <i class="bi bi-star-fill"></i>
-
-                                    <?php
-                                    echo $row["diem_trung_binh"]
-                                        ? $row["diem_trung_binh"]
-                                        . "/5 ("
-                                        . $row["so_luot_danh_gia"]
-                                        . ")"
-                                        : "Chưa có đánh giá";
-                                    ?>
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="mydoc-side">
-                            <div class="mydoc-status-group">
-
-                                <!-- Chỉ hiển thị công tắc nếu tài liệu không bị từ chối -->
-                                <?php if ($row["trang_thai_duyet"] !== "tu_choi"): ?>
-
-                                    <div class="share-toggle-form">
-                                        <button
-                                            type="button"
-                                            class="share-toggle"
-                                            data-ma-tai-lieu="<?php
-                                                                echo intval($row["ma_tai_lieu"]);
-                                                                ?>">
-
-                                            <span class="share-toggle-label">
-                                                <i class="bi bi-globe2"></i>
-                                                Chia sẻ công khai
-                                            </span>
-
-                                            <span
-                                                class="switch <?php
-                                                                echo $row["che_do_chia_se"] === "cong_khai"
-                                                                    ? "on"
-                                                                    : "";
-                                                                ?>">
-                                                <span class="dot"></span>
-                                            </span>
-                                        </button>
-                                    </div>
-
-                                <?php else: ?>
-
-                                    <!-- Giữ khoảng trống phía trên để badge nằm sát đáy card -->
-                                    <div class="share-toggle-placeholder"></div>
-
-                                <?php endif; ?>
-                                <!-- Trạng thái kiểm duyệt -->
-                                <?php if ($row["trang_thai_duyet"] === "cho_duyet"): ?>
-                                    <span class="status-badge pending">
-                                        <i class="bi bi-clock-fill"></i>
-                                        Chờ duyệt
-                                    </span>
-
-                                <?php elseif ($row["trang_thai_duyet"] === "da_duyet"): ?>
-                                    <span class="status-badge approved">
-                                        <i class="bi bi-check-circle-fill"></i>
-                                        Đã duyệt
-                                    </span>
-
-                                <?php elseif ($row["trang_thai_duyet"] === "tu_choi"): ?>
-                                    <span class="status-badge rejected">
-                                        <i class="bi bi-x-circle-fill"></i>
-                                        Bị từ chối
-                                    </span>
-                                <?php endif; ?>
-
-                            </div>
-                        </div>
-                    </div>
-                <?php endwhile; ?>
-            </div>
-        <?php else: ?>
-            <div class="empty">Bạn chưa có tài liệu phù hợp.</div>
-        <?php endif; ?>
+        </div>
     </div>
 </div>
-
 <?php if ($thong_bao !== "" || $loi !== ""): ?>
     <div
         id="toast-app"
@@ -444,6 +439,6 @@ include "includes/navbar.php";
 <?php endif; ?>
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-<script src="assets/js/toast.js"></script>
-<script src="assets/js/tailieucuatoi.js?v=3"></script>
+<script src="assets/js/toast.js?v=2"></script>
+<script src="assets/js/tailieucuatoi.js?v=5"></script>
 <?php include "includes/footer.php"; ?>

@@ -3,128 +3,7 @@ include "includes/auth.php";
 include "config/database.php";
 
 $ma_nguoi_dung = $_SESSION["ma_nguoi_dung"];
-// Khởi tạo biến thông báo lỗi đổi mật khẩu và trạng thái modal
-$loi_doi_mat_khau =
-    $_SESSION["flash_password_error"] ?? "";
 
-$mo_modal_doi_mat_khau =
-    isset($_SESSION["open_password_modal"]);
-
-unset($_SESSION["flash_password_error"]);
-unset($_SESSION["open_password_modal"]);
-
-if (
-    $_SERVER["REQUEST_METHOD"] === "POST" &&
-    ($_POST["hanh_dong"] ?? "") === "doi_mat_khau"
-) {
-    $mat_khau_hien_tai = $_POST["mat_khau_hien_tai"] ?? "";
-    $mat_khau_moi = $_POST["mat_khau_moi"] ?? "";
-    $xac_nhan_mat_khau = $_POST["xac_nhan_mat_khau"] ?? "";
-
-
-    if (
-        $mat_khau_hien_tai === "" ||
-        $mat_khau_moi === "" ||
-        $xac_nhan_mat_khau === ""
-    ) {
-        $loi_doi_mat_khau = "Vui lòng nhập đầy đủ thông tin.";
-    } elseif (strlen($mat_khau_hien_tai) < 6) {
-        $loi_doi_mat_khau =
-            "Mật khẩu hiện tại phải có ít nhất 6 ký tự.";
-    } elseif (strlen($mat_khau_moi) < 6) {
-        $loi_doi_mat_khau =
-            "Mật khẩu mới phải có ít nhất 6 ký tự.";
-    } elseif (strlen($xac_nhan_mat_khau) < 6) {
-        $loi_doi_mat_khau =
-            "Xác nhận mật khẩu mới phải có ít nhất 6 ký tự.";
-    } elseif ($mat_khau_moi !== $xac_nhan_mat_khau) {
-        $loi_doi_mat_khau =
-            "Xác nhận mật khẩu mới không khớp.";
-    } else {
-        $sql_mat_khau = "
-            SELECT mat_khau
-            FROM nguoi_dung
-            WHERE ma_nguoi_dung = ?
-            LIMIT 1
-        ";
-
-        $stmt_mat_khau = mysqli_prepare($conn, $sql_mat_khau);
-        mysqli_stmt_bind_param(
-            $stmt_mat_khau,
-            "i",
-            $ma_nguoi_dung
-        );
-        mysqli_stmt_execute($stmt_mat_khau);
-
-        $result_mat_khau = mysqli_stmt_get_result($stmt_mat_khau);
-        $tai_khoan = mysqli_fetch_assoc($result_mat_khau);
-
-        mysqli_stmt_close($stmt_mat_khau);
-
-        if (
-            !$tai_khoan ||
-            !password_verify(
-                $mat_khau_hien_tai,
-                $tai_khoan["mat_khau"]
-            )
-        ) {
-            $loi_doi_mat_khau = "Mật khẩu hiện tại không đúng.";
-        } elseif (
-            password_verify(
-                $mat_khau_moi,
-                $tai_khoan["mat_khau"]
-            )
-        ) {
-            $loi_doi_mat_khau =
-                "Mật khẩu mới không được trùng với mật khẩu hiện tại.";
-        } else {
-            $mat_khau_hash = password_hash(
-                $mat_khau_moi,
-                PASSWORD_DEFAULT
-            );
-
-            $sql_cap_nhat = "
-                UPDATE nguoi_dung
-                SET mat_khau = ?
-                WHERE ma_nguoi_dung = ?
-            ";
-
-            $stmt_cap_nhat = mysqli_prepare($conn, $sql_cap_nhat);
-
-            mysqli_stmt_bind_param(
-                $stmt_cap_nhat,
-                "si",
-                $mat_khau_hash,
-                $ma_nguoi_dung
-            );
-
-            if (mysqli_stmt_execute($stmt_cap_nhat)) {
-                mysqli_stmt_close($stmt_cap_nhat);
-
-                $_SESSION["flash_success"] =
-                    "Đổi mật khẩu thành công.";
-
-                header("Location: trangcanhan.php");
-                exit();
-            }
-
-            mysqli_stmt_close($stmt_cap_nhat);
-
-            $loi_doi_mat_khau =
-                "Không thể đổi mật khẩu. Vui lòng thử lại.";
-        }
-    }
-
-    if ($loi_doi_mat_khau !== "") {
-        $_SESSION["flash_password_error"] =
-            $loi_doi_mat_khau;
-
-        $_SESSION["open_password_modal"] = true;
-
-        header("Location: trangcanhan.php");
-        exit();
-    }
-}
 //xong doi mat khau
 
 $sql_nguoi_dung = "
@@ -427,28 +306,18 @@ unset($_SESSION["flash_success"]);
             </div>
 
             <form
-                method="POST"
-                action="trangcanhan.php"
+                id="changePasswordForm"
                 class="change-password-form">
-                <input
-                    type="hidden"
-                    name="hanh_dong"
-                    value="doi_mat_khau">
 
                 <div class="modal-body">
-                    <?php if ($loi_doi_mat_khau !== ""): ?>
-                        <div class="change-password-error">
-                            <i class="bi bi-exclamation-circle"></i>
+                    <div
+                        id="changePasswordError"
+                        class="change-password-error"
+                        hidden>
+                        <i class="bi bi-exclamation-circle"></i>
 
-                            <span>
-                                <?php
-                                echo htmlspecialchars(
-                                    $loi_doi_mat_khau
-                                );
-                                ?>
-                            </span>
-                        </div>
-                    <?php endif; ?>
+                        <span id="changePasswordErrorText"></span>
+                    </div>
 
                     <div class="change-password-form-group">
                         <label for="mat_khau_hien_tai">
@@ -540,7 +409,8 @@ unset($_SESSION["flash_success"]);
 
                     <button
                         type="submit"
-                        class="change-password-submit">
+                        class="change-password-submit"
+                        id="changePasswordSubmit">
                         <i class="bi bi-shield-lock"></i>
                         Đổi mật khẩu
                     </button>
@@ -570,86 +440,68 @@ unset($_SESSION["flash_success"]);
 </div>
 
 <script>
-document.querySelectorAll(".password-toggle").forEach(function (button) {
-    button.addEventListener("click", function () {
-        const targetId = this.getAttribute("data-target");
-        const input = document.getElementById(targetId);
-        const icon = this.querySelector("i");
+    document.querySelectorAll(".password-toggle").forEach(function(button) {
+        button.addEventListener("click", function() {
+            const targetId = this.getAttribute("data-target");
+            const input = document.getElementById(targetId);
+            const icon = this.querySelector("i");
 
-        if (!input) {
-            return;
-        }
+            if (!input) {
+                return;
+            }
 
-        if (input.type === "password") {
-            input.type = "text";
-            icon.classList.remove("bi-eye");
-            icon.classList.add("bi-eye-slash");
-        } else {
-            input.type = "password";
-            icon.classList.remove("bi-eye-slash");
-            icon.classList.add("bi-eye");
-        }
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("bi-eye");
+                icon.classList.add("bi-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("bi-eye-slash");
+                icon.classList.add("bi-eye");
+            }
+        });
     });
-});
 
-/* Khóa cuộn nền khi mở modal, tương thích Safari */
-let viTriCuonTrang = 0;
+    /* Khóa cuộn nền khi mở modal, tương thích Safari */
+    let viTriCuonTrang = 0;
 
-document.addEventListener("show.bs.modal", function () {
-    viTriCuonTrang =
-        window.pageYOffset ||
-        document.documentElement.scrollTop;
+    document.addEventListener("show.bs.modal", function() {
+        viTriCuonTrang =
+            window.pageYOffset ||
+            document.documentElement.scrollTop;
 
-    document.body.style.position = "fixed";
-    document.body.style.top = `-${viTriCuonTrang}px`;
-    document.body.style.left = "0";
-    document.body.style.right = "0";
-    document.body.style.width = "100%";
-});
+        document.body.style.position = "fixed";
+        document.body.style.top = `-${viTriCuonTrang}px`;
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+    });
 
-document.addEventListener("hidden.bs.modal", function () {
-    document.body.style.position = "";
-    document.body.style.top = "";
-    document.body.style.left = "";
-    document.body.style.right = "";
-    document.body.style.width = "";
+    document.addEventListener("hidden.bs.modal", function() {
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
 
-    window.scrollTo(0, viTriCuonTrang);
-});
+        window.scrollTo(0, viTriCuonTrang);
+    });
 
-<?php if ($mo_modal_doi_mat_khau): ?>
-document.addEventListener("DOMContentLoaded", function () {
-    const modalElement =
-        document.getElementById("changePasswordModal");
-
-    if (
-        modalElement &&
-        typeof bootstrap !== "undefined"
-    ) {
-        const passwordModal =
-            new bootstrap.Modal(modalElement);
-
-        passwordModal.show();
-    }
-});
-<?php endif; ?>
 </script>
 
 <?php if ($thong_bao !== ""): ?>
     <div
         id="toast-app"
         data-message="<?php echo htmlspecialchars(
-            $thong_bao,
-            ENT_QUOTES,
-            "UTF-8"
-        ); ?>"
-        data-type="success"
-    >
+                            $thong_bao,
+                            ENT_QUOTES,
+                            "UTF-8"
+                        ); ?>"
+        data-type="success">
         <transition name="toast">
             <div
                 v-if="visible"
-                :class="['google-toast', type]"
-            >
+                :class="['google-toast', type]">
                 <span class="toast-dot"></span>
 
                 <span class="toast-message">
@@ -659,8 +511,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <button
                     type="button"
                     class="toast-close"
-                    @click="visible = false"
-                >
+                    @click="visible = false">
                     Đóng
                 </button>
             </div>
@@ -670,5 +521,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
 <script src="assets/js/toast.js"></script>
+<script src="assets/js/trangcanhan.js?v=2"></script>
 
 <?php include "includes/footer.php"; ?>

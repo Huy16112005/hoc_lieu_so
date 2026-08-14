@@ -610,6 +610,7 @@ a {
 }
 
 .document-card {
+  position: relative;
   background: #f8fbfe;
   border: 1px solid #d5e0e9;
   border-radius: 14px;
@@ -653,25 +654,13 @@ a {
   font-weight: bold;
 }
 
-.page-count {
-  position: absolute;
-  right: 14px;
-  bottom: 12px;
-  background: #f1f3f5;
-  color: #8a98a8;
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
 .document-card-body {
   padding: 13px 2px 3px;
 }
 
 .document-card-title {
   display: block;
-  color: #1a73e8;
+  color: #2b5daa;
   font-size: 16px;
   font-weight: bold;
   line-height: 1.4;
@@ -695,15 +684,39 @@ a {
 }
 
 .document-rating {
-  margin-top: 10px;
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  margin: 0;
   color: #555;
   font-size: 13px;
 }
 
-.document-stats {
-  margin-top: 6px;
-  color: #777;
-  font-size: 13px;
+.document-rating i {
+  color: #f4b400;
+  font-size: 14px;
+}
+
+.document-date {
+  margin-top: 8px;
+  padding-right: 100px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #7b8794;
+  font-size: 12px;
+}
+
+.document-date i {
+  color: #8a98a8;
+  font-size: 12px;
 }
 
 .pagination {
@@ -732,9 +745,106 @@ a {
   color: white;
 }
 
+.hocphan-search {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+}
+
+.hocphan-search > .bi-search {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #8a98a8;
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.hocphan-search input {
+  width: 100%;
+  height: 42px;
+  padding: 0 42px 0 39px;
+  border: 1px solid #ccd7e0;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #444;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hocphan-search input:focus {
+  border-color: var(--primary);
+
+  box-shadow: 0 0 0 3px rgba(8, 174, 234, 0.12);
+}
+
+.hocphan-search input::placeholder {
+  color: #9aa5af;
+}
+
+.hocphan-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a98a8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hocphan-search-clear:hover {
+  background: #eef3f6;
+  color: #555;
+}
+
+.hocphan-search-clear[hidden] {
+  display: none;
+}
+
+.hocphan-search-loading {
+  padding: 35px 20px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #7b8794;
+}
+
+.hocphan-search-loading i {
+  color: var(--primary);
+  font-size: 18px;
+
+  animation: hocphan-search-spin 0.8s linear infinite;
+}
+
+@keyframes hocphan-search-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* =======================================================
    7. TAILIEU.PHP - CHI TIẾT TÀI LIỆU
 ======================================================= */
+.tailieu-card {
+  min-height: 580px;
+  box-sizing: border-box;
+}
 
 .tailieu-layout {
   display: grid;
@@ -777,6 +887,8 @@ a {
 }
 
 .tailieu-desc {
+  margin: 6px 0 0;
+  min-height: 24px;
   line-height: 1.7;
   color: #555;
 }
@@ -852,6 +964,18 @@ a {
   border-color: var(--primary-hover);
   background: #eaf8fd;
   color: var(--primary-hover);
+}
+
+.rating-owner-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #eaf7fd;
+    color: #078dc3;
+    font-size: 11px;
+    font-weight: 600;
 }
 
 @media (max-width: 900px) {
@@ -1957,19 +2081,17 @@ a {
 .document-review-status {
   display: flex;
   align-items: center;
-  margin: 10px 0 14px;
+  margin: 0 65px 0 0;
+  flex-shrink: 0;
 }
 
 .document-status-badge {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-
-  padding: 7px 12px;
-
+  padding: 8px 14px;
   border-radius: 999px;
-
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1;
 }
@@ -1998,20 +2120,21 @@ a {
 ======================================================= */
 
 /* Lý do từ chối - dạng ghi chú gọn */
+.document-rejection-slot {
+  min-height: 46px;
+  margin-top: 18px;
+}
+
 .document-rejection-note {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-
-  margin-top: 18px;
+  margin: 0;
   padding: 12px 14px;
-
   border-left: 4px solid var(--danger);
   border-radius: 6px;
-
   background: #fff4f4;
   color: #9f3038;
-
   font-size: 14px;
   line-height: 1.55;
 }
@@ -2019,7 +2142,6 @@ a {
 .document-rejection-note > i {
   flex-shrink: 0;
   margin-top: 2px;
-
   color: var(--danger);
   font-size: 16px;
 }
@@ -2042,18 +2164,13 @@ a {
 .tailieu-actions .btn-owner-delete {
   min-width: 145px;
   min-height: 42px;
-
   padding: 10px 17px;
-
   border-radius: 5px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-
   box-sizing: border-box;
-
   font-family: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -2532,6 +2649,10 @@ a {
     border-color 0.2s ease;
 }
 
+.mydoc-item > div:nth-child(2) {
+  align-self: center;
+}
+
 .mydoc-item:hover {
   transform: translateY(-3px);
   border-color: #9fc5df;
@@ -2558,7 +2679,7 @@ a {
 }
 
 .mydoc-title {
-  color: #1a73e8;
+  color: #2b5daa;
   font-size: 19px;
   font-weight: bold;
   margin-bottom: 8px;
@@ -2568,6 +2689,22 @@ a {
 .mydoc-meta {
   color: #666;
   margin-top: 5px;
+  font-size: 14px;
+}
+
+.mydoc-date {
+  margin-top: 8px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #7b8794;
+  font-size: 14px;
+}
+
+.mydoc-date i {
+  color: #8a98a8;
   font-size: 14px;
 }
 
@@ -2644,11 +2781,8 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-
   padding: 10px 18px;
-
   border-radius: 999px;
-
   font-size: 15px;
   font-weight: 700;
 }
@@ -2835,6 +2969,137 @@ a {
 
   .mydoc-status-group {
     align-items: flex-start;
+  }
+}
+
+/* =========================
+   TÌM KIẾM TÀI LIỆU CỦA TÔI
+========================= */
+
+.mydoc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 30px 0 22px;
+}
+
+.mydoc-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 360px;
+}
+
+.mydoc-search > i {
+  position: absolute;
+  left: 14px;
+  font-size: 18px;
+  color: #7b8794;
+  pointer-events: none;
+}
+
+.mydoc-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 42px 0 42px;
+
+  border: 1px solid #d6dee8;
+  border-radius: 10px;
+
+  background: #fff;
+  font-size: 15px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.mydoc-search input:focus {
+  border-color: #16aee5;
+  box-shadow: 0 0 0 3px rgba(22, 174, 229, 0.12);
+}
+
+.mydoc-search input::placeholder {
+  color: #9aa4af;
+}
+
+.mydoc-search-clear {
+  position: absolute;
+  right: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 26px;
+  height: 26px;
+
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+
+  background: transparent;
+  color: #7b8794;
+
+  cursor: pointer;
+}
+
+.mydoc-search-clear:hover {
+  background: #eef3f7;
+  color: #333;
+}
+
+/* =========================
+   BỘ LỌC
+========================= */
+
+.mydoc-filter-select {
+  min-width: 165px;
+  height: 44px;
+
+  padding: 0 38px 0 14px;
+
+  border: 1px solid #d6dee8;
+  border-radius: 10px;
+
+  background: #fff;
+  font-size: 15px;
+
+  outline: none;
+  cursor: pointer;
+}
+
+.mydoc-filter-select:focus {
+  border-color: #16aee5;
+  box-shadow: 0 0 0 3px rgba(22, 174, 229, 0.12);
+}
+
+/* =========================
+   LOADING TÌM KIẾM
+========================= */
+
+.mydoc-search-loading {
+  padding: 35px;
+  text-align: center;
+  color: #7b8794;
+}
+
+.mydoc-search-loading i {
+  display: inline-block;
+  margin-right: 7px;
+  animation: mydoc-spin 0.8s linear infinite;
+}
+
+@keyframes mydoc-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -3647,12 +3912,15 @@ a {
   }
 }
 
-/* Toast thông báo kiểu Google */
+/* TOAST thông báo kiểu Google */
 
-#toast-app {
+#toast-app,
+.toast-container {
   position: fixed;
   top: 24px;
   right: 24px;
+  left: auto;
+  bottom: auto;
   z-index: 9999;
 }
 
@@ -3723,10 +3991,12 @@ a {
 }
 
 @media (max-width: 600px) {
-  #toast-app {
-    left: 16px;
+  #toast-app,
+  .toast-container {
+    top: 16px;
     right: 16px;
-    bottom: 16px;
+    left: 16px;
+    bottom: auto;
   }
 
   .google-toast {

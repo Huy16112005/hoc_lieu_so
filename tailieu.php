@@ -2,6 +2,14 @@
 include "includes/auth.php";
 include "config/database.php";
 
+$thong_bao = $_SESSION["flash_success"] ?? "";
+$loi = $_SESSION["flash_error"] ?? "";
+
+unset(
+    $_SESSION["flash_success"],
+    $_SESSION["flash_error"]
+);
+
 if (!isset($_GET['id']) || empty($_GET['id'])) {
     header("Location: index.php");
     exit();
@@ -9,7 +17,6 @@ if (!isset($_GET['id']) || empty($_GET['id'])) {
 
 $ma_tai_lieu = intval($_GET['id']);
 $from = $_GET["from"] ?? $_POST["from"] ?? "hocphan";
-
 
 
 // Lấy thông tin tài liệu
@@ -185,182 +192,8 @@ if ($da_duyet) {
     mysqli_stmt_execute($stmt_history);
 }
 
-// xử lý đánh giá tài liệu
-if (
-    $da_duyet
-    && $_SERVER["REQUEST_METHOD"] === "POST"
-    && ($_POST["hanh_dong"] ?? "") === "danh_gia"
-) {
-    $so_sao = intval($_POST["so_sao"] ?? 0);
-    $noi_dung_nhan_xet = trim($_POST["noi_dung_nhan_xet"] ?? "");
-
-    if ($so_sao < 1 || $so_sao > 5) {
-        $_SESSION["flash_error"] = "Vui lòng chọn số sao từ 1 đến 5.";
-    } elseif (mb_strlen($noi_dung_nhan_xet) > 1000) {
-        $_SESSION["flash_error"] = "Nhận xét không được vượt quá 1000 ký tự.";
-    } else {
-        $sql_check_rating = "
-            SELECT ma_danh_gia
-            FROM danh_gia
-            WHERE ma_tai_lieu = ?
-              AND ma_nguoi_dung = ?
-            LIMIT 1
-        ";
-
-        $stmt_check_rating = mysqli_prepare($conn, $sql_check_rating);
-        mysqli_stmt_bind_param(
-            $stmt_check_rating,
-            "ii",
-            $ma_tai_lieu,
-            $ma_nguoi_dung
-        );
-        mysqli_stmt_execute($stmt_check_rating);
-
-        $result_check_rating = mysqli_stmt_get_result($stmt_check_rating);
-        $danh_gia_hien_tai = mysqli_fetch_assoc($result_check_rating);
-
-        if ($danh_gia_hien_tai) {
-            $sql_update_rating = "
-                UPDATE danh_gia
-                SET so_sao = ?,
-                    noi_dung_nhan_xet = ?,
-                    ngay_danh_gia = CURRENT_TIMESTAMP
-                WHERE ma_tai_lieu = ?
-                  AND ma_nguoi_dung = ?
-            ";
-
-            $stmt_update_rating = mysqli_prepare($conn, $sql_update_rating);
-            mysqli_stmt_bind_param(
-                $stmt_update_rating,
-                "isii",
-                $so_sao,
-                $noi_dung_nhan_xet,
-                $ma_tai_lieu,
-                $ma_nguoi_dung
-            );
-            mysqli_stmt_execute($stmt_update_rating);
-
-            $_SESSION["flash_success"] = "Đã cập nhật đánh giá của bạn.";
-        } else {
-            $sql_insert_rating = "
-                INSERT INTO danh_gia (
-                    ma_tai_lieu,
-                    ma_nguoi_dung,
-                    so_sao,
-                    noi_dung_nhan_xet
-                )
-                VALUES (?, ?, ?, ?)
-            ";
-
-            $stmt_insert_rating = mysqli_prepare($conn, $sql_insert_rating);
-            mysqli_stmt_bind_param(
-                $stmt_insert_rating,
-                "iiis",
-                $ma_tai_lieu,
-                $ma_nguoi_dung,
-                $so_sao,
-                $noi_dung_nhan_xet
-            );
-            mysqli_stmt_execute($stmt_insert_rating);
-
-            $_SESSION["flash_success"] = "Đánh giá tài liệu thành công.";
-        }
-    }
-
-    header(
-        "Location: tailieu.php?id=" .
-            $ma_tai_lieu .
-            "&from=" .
-            urlencode($from)
-    );
-    exit();
-}
-
-// xử lý xóa đánh giá
-if (
-    $da_duyet
-    && $_SERVER["REQUEST_METHOD"] === "POST"
-    && ($_POST["hanh_dong"] ?? "") === "xoa_danh_gia"
-) {
-    $sql_delete_rating = "
-        DELETE FROM danh_gia
-        WHERE ma_tai_lieu = ?
-          AND ma_nguoi_dung = ?
-    ";
-
-    $stmt_delete_rating = mysqli_prepare($conn, $sql_delete_rating);
-    mysqli_stmt_bind_param(
-        $stmt_delete_rating,
-        "ii",
-        $ma_tai_lieu,
-        $ma_nguoi_dung
-    );
-    mysqli_stmt_execute($stmt_delete_rating);
-
-    $_SESSION["flash_success"] = "Đã xóa đánh giá của bạn.";
-
-    header(
-        "Location: tailieu.php?id=" .
-            $ma_tai_lieu .
-            "&from=" .
-            urlencode($from)
-    );
-    exit();
-}
-
 
 // xử lý yêu thích
-if (
-    $da_duyet
-    && $_SERVER["REQUEST_METHOD"] === "POST"
-    && ($_POST["hanh_dong"] ?? "") === "doi_yeu_thich"
-) {
-    $sql_check_favorite = "
-        SELECT ma_yeu_thich
-        FROM tai_lieu_yeu_thich
-        WHERE ma_nguoi_dung = ?
-          AND ma_tai_lieu = ?
-        LIMIT 1
-    ";
-
-    $stmt_check_favorite = mysqli_prepare($conn, $sql_check_favorite);
-    mysqli_stmt_bind_param($stmt_check_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
-    mysqli_stmt_execute($stmt_check_favorite);
-    $result_check_favorite = mysqli_stmt_get_result($stmt_check_favorite);
-
-    if (mysqli_num_rows($result_check_favorite) > 0) {
-        $sql_delete_favorite = "
-            DELETE FROM tai_lieu_yeu_thich
-            WHERE ma_nguoi_dung = ?
-              AND ma_tai_lieu = ?
-        ";
-
-        $stmt_delete_favorite = mysqli_prepare($conn, $sql_delete_favorite);
-        mysqli_stmt_bind_param($stmt_delete_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
-        mysqli_stmt_execute($stmt_delete_favorite);
-
-        $_SESSION["flash_success"] = "Đã bỏ tài liệu khỏi danh sách yêu thích.";
-    } else {
-        $sql_insert_favorite = "
-            INSERT INTO tai_lieu_yeu_thich (ma_nguoi_dung, ma_tai_lieu)
-            VALUES (?, ?)
-        ";
-
-        $stmt_insert_favorite = mysqli_prepare($conn, $sql_insert_favorite);
-        mysqli_stmt_bind_param($stmt_insert_favorite, "ii", $ma_nguoi_dung, $ma_tai_lieu);
-        mysqli_stmt_execute($stmt_insert_favorite);
-
-        $_SESSION["flash_success"] = "Đã thêm tài liệu vào danh sách yêu thích.";
-    }
-
-    header(
-        "Location: tailieu.php?id=" .
-            $ma_tai_lieu .
-            "&from=" .
-            urlencode($from)
-    );
-    exit();
-}
 
 $sql_favorite = "
     SELECT ma_yeu_thich
@@ -408,6 +241,7 @@ $nhan_xet_cua_toi = $user_rating["noi_dung_nhan_xet"] ?? "";
 // lấy danh sách đánh giá của tài liệu
 $sql_danh_sach_danh_gia = "
     SELECT
+        dg.ma_danh_gia,
         dg.ma_nguoi_dung,
         dg.so_sao,
         dg.noi_dung_nhan_xet,
@@ -417,8 +251,14 @@ $sql_danh_sach_danh_gia = "
     LEFT JOIN nguoi_dung nd
         ON dg.ma_nguoi_dung = nd.ma_nguoi_dung
     WHERE dg.ma_tai_lieu = ?
-ORDER BY dg.ngay_danh_gia DESC
-LIMIT 3
+    ORDER BY
+        CASE
+            WHEN dg.ma_nguoi_dung = ?
+            THEN 0
+            ELSE 1
+        END,
+        dg.ngay_danh_gia DESC
+    LIMIT 3
 ";
 
 $stmt_danh_sach_danh_gia = mysqli_prepare(
@@ -427,8 +267,9 @@ $stmt_danh_sach_danh_gia = mysqli_prepare(
 );
 mysqli_stmt_bind_param(
     $stmt_danh_sach_danh_gia,
-    "i",
-    $ma_tai_lieu
+    "ii",
+    $ma_tai_lieu,
+    $ma_nguoi_dung
 );
 mysqli_stmt_execute($stmt_danh_sach_danh_gia);
 
@@ -449,7 +290,7 @@ include "includes/navbar.php";
 ?>
 
 <div class="container">
-    <div class="card">
+    <div class="card tailieu-card">
         <?php
         if ($from == "mydoc") {
             $backLink = "tailieucuatoi.php";
@@ -475,14 +316,13 @@ include "includes/navbar.php";
         <div class="tailieu-layout">
             <a
                 href="xem-tailieu.php?id=<?php
-                    echo intval(
-                        $tai_lieu["ma_tai_lieu"]
-                    );
-                ?>"
+                                            echo intval(
+                                                $tai_lieu["ma_tai_lieu"]
+                                            );
+                                            ?>"
                 target="_blank"
                 class="tailieu-preview-box"
-                title="Mở bản PDF xem trước"
-            >
+                title="Mở bản PDF xem trước">
                 <div class="tailieu-preview-paper">
                     <div class="tailieu-file-type">
                         <?php echo strtoupper(
@@ -496,34 +336,44 @@ include "includes/navbar.php";
 
             <div class="tailieu-info">
                 <div class="tailieu-title-row">
-                    <h2><?php echo htmlspecialchars($tai_lieu['ten_tai_lieu']); ?></h2>
-                </div>
-                <div class="document-review-status">
 
-                    <?php if ($cho_duyet): ?>
-                        <span class="document-status-badge pending">
-                            <i class="bi bi-clock-fill"></i>
-                            Chờ duyệt
-                        </span>
+                    <h2>
+                        <?php echo htmlspecialchars($tai_lieu['ten_tai_lieu']); ?>
+                    </h2>
 
-                    <?php elseif ($bi_tu_choi): ?>
-                        <span class="document-status-badge rejected">
-                            <i class="bi bi-x-circle-fill"></i>
-                            Bị từ chối
-                        </span>
+                    <?php if ($la_chu_tai_lieu): ?>
+                        <div class="document-review-status">
 
-                    <?php elseif ($da_duyet): ?>
-                        <span class="document-status-badge approved">
-                            <i class="bi bi-check-circle-fill"></i>
-                            Đã duyệt
-                        </span>
+                            <?php if ($cho_duyet): ?>
+                                <span class="document-status-badge pending">
+                                    <i class="bi bi-clock-fill"></i>
+                                    Chờ duyệt
+                                </span>
+
+                            <?php elseif ($bi_tu_choi): ?>
+                                <span class="document-status-badge rejected">
+                                    <i class="bi bi-x-circle-fill"></i>
+                                    Bị từ chối
+                                </span>
+
+                            <?php elseif ($da_duyet): ?>
+                                <span class="document-status-badge approved">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Đã duyệt
+                                </span>
+
+                            <?php endif; ?>
+
+                        </div>
                     <?php endif; ?>
 
                 </div>
 
-                <p class="tailieu-desc">
-                    <?php echo htmlspecialchars($tai_lieu['mo_ta']); ?>
-                </p>
+                <div class="tailieu-desc">
+                    <?= !empty($tai_lieu['mo_ta'])
+                        ? htmlspecialchars($tai_lieu['mo_ta'])
+                        : '&nbsp;' ?>
+                </div>
 
                 <div class="tailieu-meta">
                     <p><strong>Học phần:</strong> <?php echo htmlspecialchars($tai_lieu['ten_hoc_phan']); ?> (<?php echo htmlspecialchars($tai_lieu['ma_hoc_phan_truong']); ?>)</p>
@@ -532,46 +382,74 @@ include "includes/navbar.php";
                     <p><strong>Ngày đăng:</strong> <?php echo date("d/m/Y", strtotime($tai_lieu['ngay_tai_len'])); ?></p>
                     <p><strong>Dung lượng:</strong> <?php echo formatFileSize($tai_lieu['kich_thuoc_file']); ?></p>
                     <?php if ($da_duyet): ?>
-                    <p><strong>Lượt xem:</strong> <?php echo $tai_lieu['luot_xem']; ?> | <strong>Lượt tải:</strong> <?php echo $tai_lieu['luot_tai']; ?></p>
-                    <p>
-                        <strong>Đánh giá:</strong>
-                        <?php if ($tai_lieu["diem_trung_binh"]): ?>
-                            <span class="tailieu-rating-summary">
-                                <i class="bi bi-star-fill"></i>
+                        <p><strong>Lượt xem:</strong> <?php echo $tai_lieu['luot_xem']; ?> | <strong>Lượt tải:</strong> <?php echo $tai_lieu['luot_tai']; ?></p>
+                        <p>
+                            <strong>Đánh giá:</strong>
 
-                                <?php echo htmlspecialchars($tai_lieu["diem_trung_binh"]); ?>/5
+                            <span id="ratingSummaryValue">
 
-                                <span>
-                                    (<?php echo intval($tai_lieu["so_luot_danh_gia"]); ?> lượt)
-                                </span>
+                                <?php if ($tai_lieu["diem_trung_binh"]): ?>
+
+                                    <span class="tailieu-rating-summary">
+                                        <i class="bi bi-star-fill"></i>
+
+                                        <?php
+                                        echo htmlspecialchars(
+                                            $tai_lieu["diem_trung_binh"]
+                                        );
+                                        ?>/5
+
+                                        <span>
+                                            (<?php
+                                                echo intval(
+                                                    $tai_lieu["so_luot_danh_gia"]
+                                                );
+                                                ?> lượt)
+                                        </span>
+
+                                    </span>
+
+                                <?php else: ?>
+
+                                    Chưa có đánh giá
+
+                                <?php endif; ?>
+
                             </span>
-                        <?php else: ?>
-                            Chưa có đánh giá
-                        <?php endif; ?>
-                    </p>
+                        </p>
 
                     <?php endif; ?>
                 </div>
 
-                <?php if (
-                    $bi_tu_choi
-                    && !empty($tai_lieu["ly_do_tu_choi"])
-                ): ?>
-                    <div class="document-rejection-note">
-                        <i class="bi bi-exclamation-circle-fill"></i>
+                <?php if ($cho_duyet || $bi_tu_choi): ?>
 
-                        <div>
-                            <strong>Lý do từ chối:</strong>
+                    <div class="document-rejection-slot">
 
-                            <span>
-                                <?php echo nl2br(
-                                    htmlspecialchars(
-                                        $tai_lieu["ly_do_tu_choi"]
-                                    )
-                                ); ?>
-                            </span>
-                        </div>
+                        <?php if (
+                            $bi_tu_choi
+                            && !empty($tai_lieu["ly_do_tu_choi"])
+                        ): ?>
+
+                            <div class="document-rejection-note">
+                                <i class="bi bi-exclamation-circle-fill"></i>
+
+                                <div>
+                                    <strong>Lý do từ chối:</strong>
+
+                                    <span>
+                                        <?php echo nl2br(
+                                            htmlspecialchars(
+                                                $tai_lieu["ly_do_tu_choi"]
+                                            )
+                                        ); ?>
+                                    </span>
+                                </div>
+                            </div>
+
+                        <?php endif; ?>
+
                     </div>
+
                 <?php endif; ?>
 
                 <div class="tailieu-actions">
@@ -631,7 +509,38 @@ include "includes/navbar.php";
 
                         <?php else: ?>
 
-                            <!-- Giữ form yêu thích hiện tại ở đây -->
+                            <div class="favorite-form">
+
+                                <button
+                                    type="button"
+                                    class="favorite-icon-btn"
+                                    id="favoriteButton"
+                                    data-ma-tai-lieu="<?php
+                                                        echo intval($ma_tai_lieu);
+                                                        ?>"
+                                    data-favorite="<?php
+                                                    echo $da_yeu_thich ? "1" : "0";
+                                                    ?>"
+                                    title="<?php
+                                            echo $da_yeu_thich
+                                                ? "Bỏ yêu thích"
+                                                : "Thêm vào yêu thích";
+                                            ?>"
+                                    aria-label="<?php
+                                                echo $da_yeu_thich
+                                                    ? "Bỏ yêu thích"
+                                                    : "Thêm vào yêu thích";
+                                                ?>">
+
+                                    <i class="bi <?php
+                                                    echo $da_yeu_thich
+                                                        ? "bi-heart-fill"
+                                                        : "bi-heart";
+                                                    ?>"></i>
+
+                                </button>
+
+                            </div>
 
                         <?php endif; ?>
 
@@ -639,8 +548,8 @@ include "includes/navbar.php";
 
                         <a
                             href="upload.php?id=<?php
-                                echo intval($ma_tai_lieu);
-                            ?>"
+                                                echo intval($ma_tai_lieu);
+                                                ?>"
                             class="btn-edit-document">
                             <i class="bi bi-pencil-square"></i>
                             Sửa tài liệu
@@ -693,24 +602,27 @@ include "includes/navbar.php";
 
                     </div>
 
-                    <?php if ($so_sao_cua_toi > 0): ?>
-                        <div class="my-rating-badge">
-                            <i class="bi bi-check-circle"></i>
-                            Bạn đã đánh giá
-                        </div>
-                    <?php endif; ?>
+                    <div
+                        id="myRatingBadge"
+                        class="my-rating-badge"
+                        <?php
+                        echo $so_sao_cua_toi > 0
+                            ? ""
+                            : "hidden";
+                        ?>>
+                        <i class="bi bi-check-circle"></i>
+                        Bạn đã đánh giá
+                    </div>
                 </div>
 
                 <form
-                    method="POST"
-                    action="tailieu.php?id=<?php echo $ma_tai_lieu; ?>&from=<?php echo urlencode($from); ?>"
-                    class="document-rating-form">
-                    <input type="hidden" name="hanh_dong" value="danh_gia">
-
-                    <input
-                        type="hidden"
-                        name="from"
-                        value="<?php echo htmlspecialchars($from); ?>">
+                    id="documentRatingForm"
+                    class="document-rating-form"
+                    data-ma-tai-lieu="<?php
+                                        echo intval(
+                                            $ma_tai_lieu
+                                        );
+                                        ?>">
 
                     <div class="document-rating-field">
                         <label>Đánh giá của bạn</label>
@@ -749,7 +661,7 @@ include "includes/navbar.php";
                     </div>
 
                     <div class="document-rating-actions">
-                        <button type="submit" class="document-rating-submit">
+                        <button type="submit" class="document-rating-submit" id="documentRatingSubmit">
                             <i class="bi bi-send"></i>
 
                             <?php echo $so_sao_cua_toi > 0
@@ -763,100 +675,119 @@ include "includes/navbar.php";
                     <div class="rating-list-heading">
                         <h4>
                             Các đánh giá
-                            <span>
-                                <?php echo intval($tai_lieu["so_luot_danh_gia"]); ?>
+                            <span id="ratingCount">
+                                <?php
+                                echo intval(
+                                    $tai_lieu["so_luot_danh_gia"]
+                                );
+                                ?>
                             </span>
                         </h4>
 
-                        <?php if (intval($tai_lieu["so_luot_danh_gia"]) > 3): ?>
-                            <a
-                                href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&from=<?php echo urlencode($from); ?>"
-                                class="view-all-ratings">
-                                Xem tất cả
-                                <i class="bi bi-chevron-right"></i>
-                            </a>
-                        <?php endif; ?>
+                        <a
+                            id="viewAllRatingsLink"
+                            href="danhgia.php?id=<?php echo $ma_tai_lieu; ?>&from=<?php echo urlencode($from); ?>"
+                            class="view-all-ratings"
+                            <?php echo intval($tai_lieu["so_luot_danh_gia"]) > 3 ? "" : "hidden"; ?>>
+                            Xem tất cả
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
                     </div>
 
-                    <?php if (mysqli_num_rows($result_danh_sach_danh_gia) > 0): ?>
-                        <?php while ($danh_gia = mysqli_fetch_assoc($result_danh_sach_danh_gia)): ?>
-                            <article class="rating-list-item">
-                                <div class="rating-list-header">
+                    <div id="ratingListItems">
+                        <?php if (mysqli_num_rows($result_danh_sach_danh_gia) > 0): ?>
+                            <?php while ($danh_gia = mysqli_fetch_assoc($result_danh_sach_danh_gia)): ?>
+                                <article class="rating-list-item">
+                                    <div class="rating-list-header">
 
-                                    <div>
-                                        <strong>
-                                            <?php echo htmlspecialchars($danh_gia["ho_ten"]); ?>
-                                        </strong>
+                                        <div>
+                                            <strong>
+                                                <?php echo htmlspecialchars($danh_gia["ho_ten"]); ?>
+                                            </strong>
 
-                                        <div class="rating-list-stars">
-                                            <?php for ($i = 1; $i <= 5; $i++): ?>
-                                                <?php if ($i <= intval($danh_gia["so_sao"])): ?>
-                                                    <i class="bi bi-star-fill"></i>
-                                                <?php else: ?>
-                                                    <i class="bi bi-star"></i>
-                                                <?php endif; ?>
-                                            <?php endfor; ?>
+                                            <?php if ($danh_gia["ma_nguoi_dung"] == $ma_nguoi_dung): ?>
+                                                <span class="rating-owner-badge">
+                                                    Đánh giá của bạn
+                                                </span>
+                                            <?php endif; ?>
+
+                                            <div class="rating-list-stars">
+                                                <?php for ($i = 1; $i <= 5; $i++): ?>
+                                                    <?php if ($i <= intval($danh_gia["so_sao"])): ?>
+                                                        <i class="bi bi-star-fill"></i>
+                                                    <?php else: ?>
+                                                        <i class="bi bi-star"></i>
+                                                    <?php endif; ?>
+                                                <?php endfor; ?>
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    <div class="rating-item-actions">
+                                        <div class="rating-item-actions">
 
-                                        <time>
-                                            <?php echo date(
-                                                "d/m/Y H:i",
-                                                strtotime($danh_gia["ngay_danh_gia"])
-                                            ); ?>
-                                        </time>
+                                            <time>
+                                                <?php echo date(
+                                                    "d/m/Y H:i",
+                                                    strtotime($danh_gia["ngay_danh_gia"])
+                                                ); ?>
+                                            </time>
 
-                                        <?php if ($danh_gia["ma_nguoi_dung"] == $ma_nguoi_dung): ?>
-
-                                            <form
-                                                method="POST"
-                                                onsubmit="return confirm('Xóa đánh giá này?');">
-
-                                                <input
-                                                    type="hidden"
-                                                    name="hanh_dong"
-                                                    value="xoa_danh_gia">
+                                            <?php if ($danh_gia["ma_nguoi_dung"] == $ma_nguoi_dung): ?>
 
                                                 <button
-                                                    class="rating-delete-btn"
-                                                    title="Xóa đánh giá">
+                                                    type="button"
+                                                    class="rating-delete-btn js-rating-delete"
+                                                    title="Xóa đánh giá"
+                                                    aria-label="Xóa đánh giá">
                                                     <i class="bi bi-x-lg"></i>
                                                 </button>
 
-                                            </form>
+                                            <?php endif; ?>
 
-                                        <?php endif; ?>
+                                        </div>
 
                                     </div>
 
-                                </div>
+                                    <?php if (!empty($danh_gia["noi_dung_nhan_xet"])): ?>
+                                        <p>
+                                            <?php echo nl2br(
+                                                htmlspecialchars(
+                                                    $danh_gia["noi_dung_nhan_xet"]
+                                                )
+                                            ); ?>
+                                        </p>
+                                    <?php endif; ?>
+                                </article>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <div class="rating-empty">
+                                <i class="bi bi-star"></i>
 
-                                <?php if (!empty($danh_gia["noi_dung_nhan_xet"])): ?>
-                                    <p>
-                                        <?php echo nl2br(
-                                            htmlspecialchars(
-                                                $danh_gia["noi_dung_nhan_xet"]
-                                            )
-                                        ); ?>
-                                    </p>
-                                <?php endif; ?>
-                            </article>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <div class="rating-empty">
-                            <i class="bi bi-star"></i>
-
-                            <p>Chưa có đánh giá cho tài liệu này.</p>
-                            <span>Hãy là người đầu tiên chia sẻ nhận xét.</span>
-                        </div>
-                    <?php endif; ?>
+                                <p>Chưa có đánh giá cho tài liệu này.</p>
+                                <span>Hãy là người đầu tiên chia sẻ nhận xét.</span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
                 </div>
             </section>
 
         <?php endif; ?>
     </div>
 </div>
+
+<?php if ($thong_bao !== "" || $loi !== ""): ?>
+    <div
+        id="serverToastMessage"
+        data-message="<?php echo htmlspecialchars(
+                            $thong_bao !== "" ? $thong_bao : $loi,
+                            ENT_QUOTES,
+                            "UTF-8"
+                        ); ?>"
+        data-type="<?php echo $thong_bao !== "" ? "success" : "error"; ?>"
+        hidden>
+    </div>
+<?php endif; ?>
+
+<script src="assets/js/toast.js?v=2"></script>
+<script src="assets/js/tailieu.js?v=3"></script>
 
 <?php include "includes/footer.php"; ?>

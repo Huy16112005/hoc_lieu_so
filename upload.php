@@ -641,19 +641,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 . $ma_tai_lieu_sua
                 . "&from=mydoc";
 
+            $_SESSION["flash_success"] =
+                "Đã cập nhật tài liệu. Tài liệu đang chờ quản trị viên duyệt lại.";
+
             if ($la_ajax) {
                 traVeJson(
                     true,
                     "Đã cập nhật tài liệu. Tài liệu đang chờ quản trị viên duyệt lại.",
                     [
                         "chuyen_huong" =>
-                        $chuyen_huong
+                            $chuyen_huong
                     ]
                 );
             }
 
-            $_SESSION["flash_success"] =
-                "Đã cập nhật tài liệu. Tài liệu đang chờ quản trị viên duyệt lại.";
+            header(
+                "Location: "
+                . $chuyen_huong
+            );
+
+            exit();
 
             header(
                 "Location: "
@@ -788,19 +795,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 . $ma_tai_lieu_moi
                 . "&from=mydoc";
 
+            $_SESSION["flash_success"] =
+                "Tải tài liệu lên thành công. Tài liệu đang chờ quản trị viên duyệt.";
+
             if ($la_ajax) {
                 traVeJson(
                     true,
                     "Tải tài liệu lên thành công. Tài liệu đang chờ quản trị viên duyệt.",
                     [
                         "chuyen_huong" =>
-                        $chuyen_huong
+                            $chuyen_huong
                     ]
                 );
             }
 
-            $_SESSION["flash_success"] =
-                "Tải tài liệu lên thành công. Tài liệu đang chờ quản trị viên duyệt.";
+            header(
+                "Location: "
+                . $chuyen_huong
+            );
+
+            exit();
 
             header(
                 "Location: "
@@ -1153,6 +1167,7 @@ include "includes/navbar.php";
         hidden></div>
 <?php endif; ?>
 
-<script src="assets/js/upload.js?v=3"></script>
+<script src="assets/js/toast.js?v=2"></script>
+<script src="assets/js/upload.js?v=4"></script>
 
 <?php include "includes/footer.php"; ?>
