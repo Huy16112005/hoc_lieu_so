@@ -211,17 +211,7 @@ unset($_SESSION["flash_success"]);
                                     <?php echo formatProfileFileSize((int)$row["kich_thuoc_file"]); ?>
                                 </p>
 
-                                <div class="profile-document-footer">
-                                    <span>
-                                        <i class="bi bi-eye"></i>
-                                        <?php echo $row["luot_xem"]; ?>
-                                    </span>
-
-                                    <span>
-                                        <i class="bi bi-download"></i>
-                                        <?php echo $row["luot_tai"]; ?>
-                                    </span>
-                                </div>
+                                
                             </div>
                         </a>
                     <?php endwhile; ?>

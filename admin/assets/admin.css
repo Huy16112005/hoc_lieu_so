@@ -1340,6 +1340,27 @@ a.admin-stat-card:hover {
   color: #ffffff;
 }
 
+.admin-action-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-action-button + .admin-action-button {
+  margin-left: 6px;
+}
+
+.admin-action-danger {
+  border-color: #f8c9c9;
+  background: #fff2f2;
+  color: #c0392b;
+}
+
+.admin-action-danger:hover {
+  border-color: #e74c3c;
+  background: #e74c3c;
+  color: #ffffff;
+}
+
 /* =======================================================
    17. TRẠNG THÁI RỖNG
 ======================================================= */
@@ -2631,4 +2652,84 @@ body.admin-modal-open {
 .admin-reject-confirm:disabled {
     cursor: wait;
     opacity: 0.65;
+}
+/*
+|--------------------------------------------------------------------------
+| Phân trang (dùng chung cho các trang danh sách admin)
+|--------------------------------------------------------------------------
+*/
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 24px;
+    justify-content: center;
+}
+
+.admin-pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--admin-border, #dbe2ea);
+    color: var(--admin-text, #1f2937);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.admin-pagination a:hover {
+    background: var(--admin-bg-soft, #f3f6f9);
+}
+
+.admin-pagination a.active {
+    background: var(--admin-primary, #2563eb);
+    border-color: var(--admin-primary, #2563eb);
+    color: #fff;
+}
+
+/*
+|--------------------------------------------------------------------------
+| SỬA LỖI: Chân sidebar (avatar + Đăng xuất) bị mờ trên nền trắng
+|--------------------------------------------------------------------------
+| Nguyên nhân: có khối CSS cũ dành cho theme sidebar TỐI (chữ/icon màu nhạt)
+| nằm sau khối CSS dành cho theme sidebar SÁNG (hiện tại đang dùng),
+| nên màu nhạt bị đè lên trên nền trắng gây mờ, khó đọc.
+| Khối dưới đây đặt ở cuối file để đảm bảo luôn thắng, ép lại màu đậm,
+| tương phản tốt trên nền trắng.
+|--------------------------------------------------------------------------
+*/
+.admin-sidebar-footer {
+    border-top: 1px solid var(--admin-border, #dee7ef);
+}
+
+.admin-sidebar-account {
+    background: #f2f6fa;
+    border: 1px solid #e3e9f0;
+}
+
+.admin-sidebar-avatar {
+    background: #e3f0fa;
+    color: var(--admin-primary, #005baa);
+}
+
+.admin-sidebar-user strong {
+    color: var(--admin-text, #243445);
+}
+
+.admin-sidebar-user span {
+    color: var(--admin-text-muted, #99a6b5);
+}
+
+.admin-logout {
+    color: #c93636;
+}
+
+.admin-logout:hover {
+    background: #fff0f0;
+    color: #b42323;
 }

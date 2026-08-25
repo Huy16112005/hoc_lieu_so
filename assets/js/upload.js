@@ -24,6 +24,16 @@ document.addEventListener("DOMContentLoaded", function () {
             "ma_hoc_phan"
         );
 
+    const courseSearchInput =
+        document.getElementById(
+            "ma_hoc_phan_search"
+        );
+
+    const courseDropdown =
+        document.getElementById(
+            "ma_hoc_phan_dropdown"
+        );
+
     const documentTypeSelect =
         document.getElementById(
             "ma_loai_tai_lieu"
@@ -97,7 +107,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (title === "") {
             showToast(
-                "Vui lòng nhập tên tài liệu."
+                "Vui lòng nhập tên tài liệu.",
+                "error"
             );
 
             focusInvalidField(titleInput);
@@ -105,9 +116,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return false;
         }
 
-        if (title.length > 255) {
+        if (title.length > 80) {
             showToast(
-                "Tên tài liệu không được vượt quá 255 ký tự.",
+                "Tên tài liệu không được vượt quá 80 ký tự.",
                 "error"
             );
 
@@ -122,7 +133,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "error"
             );
 
-            focusInvalidField(courseSelect);
+            focusInvalidField(courseSearchInput);
 
             return false;
         }
@@ -142,9 +153,9 @@ document.addEventListener("DOMContentLoaded", function () {
             return false;
         }
 
-        if (description.length > 2000) {
+        if (description.length > 180) {
             showToast(
-                "Mô tả không được vượt quá 2.000 ký tự.",
+                "Mô tả không được vượt quá 180 ký tự.",
                 "error"
             );
 
@@ -402,5 +413,145 @@ document.addEventListener("DOMContentLoaded", function () {
             serverMessage.dataset.type
                 || "error"
         );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ô tìm kiếm gợi ý học phần (combobox)
+    |--------------------------------------------------------------------------
+    */
+    if (
+        courseSearchInput
+        && courseDropdown
+        && courseSelect
+    ) {
+        let debounceTimer = null;
+        let yeuCauHienTai = 0;
+
+        function anDropdown() {
+            courseDropdown.classList.remove("show");
+            courseDropdown.innerHTML = "";
+        }
+
+        function hienDanhSach(danhSach) {
+            courseDropdown.innerHTML = "";
+
+            if (danhSach.length === 0) {
+                const trong = document.createElement("div");
+                trong.className = "course-combobox-empty";
+                trong.textContent =
+                    "Không tìm thấy học phần phù hợp.";
+                courseDropdown.appendChild(trong);
+                courseDropdown.classList.add("show");
+                return;
+            }
+
+            danhSach.forEach(function (hp) {
+                const item = document.createElement("div");
+                item.className = "course-combobox-item";
+                item.tabIndex = 0;
+
+                const dong1 = document.createElement("strong");
+                dong1.textContent = hp.ma_hoc_phan_truong || "";
+
+                const dong2 = document.createElement("span");
+                dong2.textContent = hp.ten_hoc_phan || "";
+
+                item.appendChild(dong1);
+                item.appendChild(dong2);
+
+                function chonHocPhan() {
+                    courseSelect.value = hp.ma_hoc_phan;
+
+                    courseSearchInput.value =
+                        (hp.ma_hoc_phan_truong
+                            ? hp.ma_hoc_phan_truong + " - "
+                            : "")
+                        + hp.ten_hoc_phan;
+
+                    anDropdown();
+                }
+
+                item.addEventListener("click", chonHocPhan);
+
+                item.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        chonHocPhan();
+                    }
+                });
+
+                courseDropdown.appendChild(item);
+            });
+
+            courseDropdown.classList.add("show");
+        }
+
+        async function timHocPhan(tuKhoa) {
+            const requestId = ++yeuCauHienTai;
+
+            try {
+                const response = await fetch(
+                    "api/tim-hoc-phan.php?q="
+                    + encodeURIComponent(tuKhoa)
+                );
+
+                const data = await response.json();
+
+                // Bỏ qua nếu người dùng đã gõ thêm sau khi gọi request này
+                if (requestId !== yeuCauHienTai) {
+                    return;
+                }
+
+                if (data.thanh_cong) {
+                    hienDanhSach(data.du_lieu || []);
+                } else {
+                    anDropdown();
+                }
+            } catch (error) {
+                anDropdown();
+            }
+        }
+
+        courseSearchInput.addEventListener("input", function () {
+            // Người dùng đang gõ lại => giá trị đã chọn trước đó không còn hợp lệ
+            courseSelect.value = "";
+
+            const tuKhoa = courseSearchInput.value.trim();
+
+            window.clearTimeout(debounceTimer);
+
+            if (tuKhoa === "") {
+                anDropdown();
+                return;
+            }
+
+            debounceTimer = window.setTimeout(function () {
+                timHocPhan(tuKhoa);
+            }, 250);
+        });
+
+        courseSearchInput.addEventListener("focus", function () {
+            const tuKhoa = courseSearchInput.value.trim();
+
+            if (tuKhoa !== "" && courseSelect.value === "") {
+                timHocPhan(tuKhoa);
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (
+                !courseSearchInput.contains(event.target)
+                && !courseDropdown.contains(event.target)
+            ) {
+                anDropdown();
+            }
+        });
+
+        courseSearchInput.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") {
+                anDropdown();
+            }
+        });
     }
 });

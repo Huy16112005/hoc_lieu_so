@@ -484,25 +484,66 @@ a {
 ======================================================= */
 
 .search-form {
-  display: flex;
-  gap: 8px;
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+}
+
+.search-form > .bi-search {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #8a98a8;
+  font-size: 15px;
+  pointer-events: none;
 }
 
 .search-form input {
-  width: 280px;
-  padding: 10px 12px;
+  width: 100%;
+  height: 42px;
+  padding: 0 42px 0 39px;
   border: 1px solid #ccc;
   border-radius: 4px;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.search-form button {
-  background: #08aeea;
-  color: white;
+.search-form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8, 174, 234, 0.12);
+}
+
+.search-form-clear {
+  position: absolute;
+  top: 50%;
+  right: 9px;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  transform: translateY(-50%);
   border: none;
-  padding: 10px 16px;
-  border-radius: 4px;
-  font-weight: bold;
+  border-radius: 50%;
+  background: transparent;
+  color: #8a98a8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+}
+
+.search-form-clear:hover {
+  background: #eef3f6;
+  color: #555;
+}
+
+.search-form-clear[hidden] {
+  display: none;
 }
 
 .course-row {
@@ -853,6 +894,12 @@ a {
   margin-top: 20px;
 }
 
+.tailieu-info {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+}
+
 .tailieu-preview-box {
   display: block;
   height: 390px;
@@ -881,9 +928,13 @@ a {
 }
 
 .tailieu-info h2 {
-  margin-top: 0;
-  font-size: 34px;
-  color: #444;
+    margin-top: 0;
+    font-size: 30px;
+    line-height: 1.25;
+    color: #444;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .tailieu-desc {
@@ -906,7 +957,7 @@ a {
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-top: 24px;
+  margin-top: auto;
 }
 
 .btn-download-file {
@@ -1042,6 +1093,12 @@ a {
   }
 }
 
+.tailieu-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .tailieu-title-row {
   display: flex;
   justify-content: space-between;
@@ -1051,6 +1108,15 @@ a {
 
 .tailieu-title-row h2 {
   margin: 0;
+
+  overflow: hidden;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .favorite-icon-btn {
@@ -1118,6 +1184,33 @@ a {
   align-items: flex-start;
   gap: 24px;
   margin-bottom: 22px;
+}
+
+.document-rating-heading-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.document-rating-overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #555;
+  font-size: 14px;
+}
+
+.document-rating-overview i {
+  color: #f4b400;
+}
+
+.document-rating-overview strong {
+  color: #444;
+}
+
+.document-rating-overview span {
+  color: #777;
 }
 
 .document-rating-heading h3 {
@@ -2079,10 +2172,11 @@ a {
 ======================================================= */
 
 .document-review-status {
-  display: flex;
-  align-items: center;
-  margin: 0 65px 0 0;
-  flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    margin: 0 20px 0 0;
+    position: static;
+    flex-shrink: 0;
 }
 
 .document-status-badge {
@@ -2368,11 +2462,33 @@ a {
   border-radius: 8px;
   padding: 12px 14px;
   font-size: 15px;
+  font-family: inherit;
   background: #fff;
+  height: 48px;
 }
 
 .form-row textarea {
   resize: vertical;
+  height: auto;
+}
+
+.form-row select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  padding-right: 38px;
+
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%236b7280'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.148l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+}
+
+.form-row select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8, 174, 234, 0.12);
 }
 
 .form-grid {
@@ -2650,6 +2766,7 @@ a {
 }
 
 .mydoc-item > div:nth-child(2) {
+  min-width: 0;
   align-self: center;
 }
 
@@ -2684,6 +2801,10 @@ a {
   font-weight: bold;
   margin-bottom: 8px;
   line-height: 1.4;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mydoc-meta {
@@ -4006,3 +4127,73 @@ a {
   }
 }
 /* Toast thông báo kiểu Google */
+
+/*
+|--------------------------------------------------------------------------
+| Ô tìm kiếm gợi ý học phần (combobox) - trang upload.php
+|--------------------------------------------------------------------------
+*/
+.course-combobox {
+  position: relative;
+}
+
+.course-combobox input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.course-combobox-dropdown {
+  display: none;
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+
+  max-height: 260px;
+  overflow-y: auto;
+
+  background: #fff;
+  border: 1px solid #d1d7de;
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+
+  padding: 6px;
+}
+
+.course-combobox-dropdown.show {
+  display: block;
+}
+
+.course-combobox-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.course-combobox-item:hover,
+.course-combobox-item.active {
+  background: #eef4ff;
+}
+
+.course-combobox-item strong {
+  font-size: 14px;
+  color: #1f2937;
+}
+
+.course-combobox-item span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.course-combobox-empty,
+.course-combobox-loading {
+  padding: 12px;
+  font-size: 14px;
+  color: #6b7280;
+  text-align: center;
+}

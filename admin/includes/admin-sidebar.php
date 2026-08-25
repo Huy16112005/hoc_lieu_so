@@ -164,32 +164,6 @@ $admin_page = $admin_page ?? "";
                 <i class="bi bi-star-fill"></i>
                 <span>Đánh giá</span>
             </a>
-
-            <a
-                href="baocao.php"
-                class="admin-menu-item <?php echo $admin_page === "bao-cao"
-                                            ? "active"
-                                            : ""; ?>"
-                title="Báo cáo vi phạm">
-                <i class="bi bi-flag-fill"></i>
-                <span>Báo cáo vi phạm</span>
-            </a>
-        </div>
-
-        <div class="admin-menu-section">
-            <span class="admin-menu-label">
-                Theo dõi
-            </span>
-
-            <a
-                href="nhatky.php"
-                class="admin-menu-item <?php echo $admin_page === "nhat-ky"
-                                            ? "active"
-                                            : ""; ?>"
-                title="Nhật ký quản trị">
-                <i class="bi bi-clock-history"></i>
-                <span>Nhật ký quản trị</span>
-            </a>
         </div>
     </nav>
 

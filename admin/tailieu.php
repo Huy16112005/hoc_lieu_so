@@ -189,9 +189,7 @@ include "includes/admin-sidebar.php";
 
             <div>
                 <h1>Quản lý tài liệu</h1>
-                <p>
-                    Theo dõi và kiểm duyệt tài liệu trong hệ thống.
-                </p>
+                
             </div>
         </div>
 

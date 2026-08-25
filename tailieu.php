@@ -301,17 +301,46 @@ include "includes/navbar.php";
         }
         ?>
 
-        <a href="<?php echo $backLink; ?>" class="back-link">
-            <i class="bi bi-chevron-left"></i>
+        <div class="tailieu-top-row">
 
-            <?php if ($from == "mydoc"): ?>
-                <span>Kho học liệu của tôi</span>
-            <?php elseif ($from == "profile"): ?>
-                <span>Trang cá nhân</span>
-            <?php else: ?>
-                <span>Danh sách học liệu</span>
+            <a href="<?php echo $backLink; ?>" class="back-link">
+                <i class="bi bi-chevron-left"></i>
+
+                <?php if ($from == "mydoc"): ?>
+                    <span>Kho học liệu của tôi</span>
+                <?php elseif ($from == "profile"): ?>
+                    <span>Trang cá nhân</span>
+                <?php else: ?>
+                    <span>Danh sách học liệu</span>
+                <?php endif; ?>
+            </a>
+
+            <?php if ($la_chu_tai_lieu): ?>
+                <div class="document-review-status">
+
+                    <?php if ($cho_duyet): ?>
+                        <span class="document-status-badge pending">
+                            <i class="bi bi-clock-fill"></i>
+                            Chờ duyệt
+                        </span>
+
+                    <?php elseif ($bi_tu_choi): ?>
+                        <span class="document-status-badge rejected">
+                            <i class="bi bi-x-circle-fill"></i>
+                            Bị từ chối
+                        </span>
+
+                    <?php elseif ($da_duyet): ?>
+                        <span class="document-status-badge approved">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Đã duyệt
+                        </span>
+                    <?php endif; ?>
+
+                </div>
             <?php endif; ?>
-        </a>
+
+        </div>
 
         <div class="tailieu-layout">
             <a
@@ -341,32 +370,6 @@ include "includes/navbar.php";
                         <?php echo htmlspecialchars($tai_lieu['ten_tai_lieu']); ?>
                     </h2>
 
-                    <?php if ($la_chu_tai_lieu): ?>
-                        <div class="document-review-status">
-
-                            <?php if ($cho_duyet): ?>
-                                <span class="document-status-badge pending">
-                                    <i class="bi bi-clock-fill"></i>
-                                    Chờ duyệt
-                                </span>
-
-                            <?php elseif ($bi_tu_choi): ?>
-                                <span class="document-status-badge rejected">
-                                    <i class="bi bi-x-circle-fill"></i>
-                                    Bị từ chối
-                                </span>
-
-                            <?php elseif ($da_duyet): ?>
-                                <span class="document-status-badge approved">
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    Đã duyệt
-                                </span>
-
-                            <?php endif; ?>
-
-                        </div>
-                    <?php endif; ?>
-
                 </div>
 
                 <div class="tailieu-desc">
@@ -383,41 +386,6 @@ include "includes/navbar.php";
                     <p><strong>Dung lượng:</strong> <?php echo formatFileSize($tai_lieu['kich_thuoc_file']); ?></p>
                     <?php if ($da_duyet): ?>
                         <p><strong>Lượt xem:</strong> <?php echo $tai_lieu['luot_xem']; ?> | <strong>Lượt tải:</strong> <?php echo $tai_lieu['luot_tai']; ?></p>
-                        <p>
-                            <strong>Đánh giá:</strong>
-
-                            <span id="ratingSummaryValue">
-
-                                <?php if ($tai_lieu["diem_trung_binh"]): ?>
-
-                                    <span class="tailieu-rating-summary">
-                                        <i class="bi bi-star-fill"></i>
-
-                                        <?php
-                                        echo htmlspecialchars(
-                                            $tai_lieu["diem_trung_binh"]
-                                        );
-                                        ?>/5
-
-                                        <span>
-                                            (<?php
-                                                echo intval(
-                                                    $tai_lieu["so_luot_danh_gia"]
-                                                );
-                                                ?> lượt)
-                                        </span>
-
-                                    </span>
-
-                                <?php else: ?>
-
-                                    Chưa có đánh giá
-
-                                <?php endif; ?>
-
-                            </span>
-                        </p>
-
                     <?php endif; ?>
                 </div>
 
@@ -594,25 +562,61 @@ include "includes/navbar.php";
 
             <section class="document-rating-section">
                 <div class="document-rating-heading">
+
                     <div>
                         <h3>
                             <i class="bi bi-star"></i>
                             Đánh giá tài liệu
                         </h3>
+                    </div>
+
+                    <div class="document-rating-heading-right">
+
+                        <div
+                            id="ratingSummaryValue"
+                            class="document-rating-overview">
+
+                            <?php if ($tai_lieu["diem_trung_binh"]): ?>
+
+                                <i class="bi bi-star-fill"></i>
+
+                                <strong>
+                                    <?php echo htmlspecialchars(
+                                        $tai_lieu["diem_trung_binh"]
+                                    ); ?>/5
+                                </strong>
+
+                                <span>
+                                    (<?php echo intval(
+                                            $tai_lieu["so_luot_danh_gia"]
+                                        ); ?> lượt)
+                                </span>
+
+                            <?php else: ?>
+
+                                <i class="bi bi-star"></i>
+                                <span>Chưa có đánh giá</span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <div
+                            id="myRatingBadge"
+                            class="my-rating-badge"
+                            <?php
+                            echo $so_sao_cua_toi > 0
+                                ? ""
+                                : "hidden";
+                            ?>>
+
+                            <i class="bi bi-check-circle"></i>
+                            Bạn đã đánh giá
+
+                        </div>
 
                     </div>
 
-                    <div
-                        id="myRatingBadge"
-                        class="my-rating-badge"
-                        <?php
-                        echo $so_sao_cua_toi > 0
-                            ? ""
-                            : "hidden";
-                        ?>>
-                        <i class="bi bi-check-circle"></i>
-                        Bạn đã đánh giá
-                    </div>
                 </div>
 
                 <form

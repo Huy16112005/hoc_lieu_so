@@ -54,80 +54,76 @@ include "includes/navbar.php";
     <div class="card">
         <div class="card-header">
             <h2>Danh sách học phần</h2>
-            <form method="GET" action="index.php" class="search-form">
+            <form id="courseSearchForm" method="GET" action="index.php" class="search-form">
+                <i class="bi bi-search"></i>
+
                 <input
                     type="text"
+                    id="courseSearchInput"
                     name="q"
                     placeholder="Tìm kiếm học phần..."
+                    autocomplete="off"
                     value="<?php echo htmlspecialchars($tu_khoa); ?>">
 
-                <button type="submit">
-                    Tìm kiếm
+                <button
+                    type="button"
+                    id="courseSearchClear"
+                    class="search-form-clear"
+                    aria-label="Xóa từ khóa"
+                    title="Xóa từ khóa"
+                    <?php echo $tu_khoa === "" ? "hidden" : ""; ?>>
+                    <i class="bi bi-x-lg"></i>
                 </button>
             </form>
         </div>
 
-        <?php if (mysqli_num_rows($result) > 0): ?>
-            <?php while ($row = mysqli_fetch_assoc($result)): ?>
-                <div
-                    class="course-row"
-                    data-href="hocphan.php?id=<?php echo $row["ma_hoc_phan"]; ?>"
-                    tabindex="0"
-                    role="link">
-                    <div class="course-left">
-                        <div class="folder">
-                            <i class="bi bi-folder2-open"></i>
-                        </div>
-                        <div>
-                            <div class="course-name">
-                                <?php echo htmlspecialchars($row['ten_hoc_phan']); ?>
-                                <span class="badge">
-                                    <?php echo $row['so_tai_lieu']; ?>
-                                    tài liệu
-                                </span>
+        <div id="courseListArea">
+
+            <?php if (mysqli_num_rows($result) > 0): ?>
+                <?php while ($row = mysqli_fetch_assoc($result)): ?>
+                    <div
+                        class="course-row"
+                        data-href="hocphan.php?id=<?php echo $row["ma_hoc_phan"]; ?>"
+                        tabindex="0"
+                        role="link">
+                        <div class="course-left">
+                            <div class="folder">
+                                <i class="bi bi-folder2-open"></i>
                             </div>
-                            <div class="course-code">
-                                Mã học phần:
-                                <?php echo htmlspecialchars($row['ma_hoc_phan_truong']); ?>
+                            <div>
+                                <div class="course-name">
+                                    <?php echo htmlspecialchars($row['ten_hoc_phan']); ?>
+                                    <span class="badge">
+                                        <?php echo $row['so_tai_lieu']; ?>
+                                        tài liệu
+                                    </span>
+                                </div>
+                                <div class="course-code">
+                                    Mã học phần:
+                                    <?php echo htmlspecialchars($row['ma_hoc_phan_truong']); ?>
+                                </div>
                             </div>
                         </div>
+
+                        <a
+                            href="hocphan.php?id=<?php echo $row['ma_hoc_phan']; ?>"
+                            class="view-link">
+
+                            Xem học liệu
+                        </a>
                     </div>
-
-                    <a
-                        href="hocphan.php?id=<?php echo $row['ma_hoc_phan']; ?>"
-                        class="view-link">
-
-                        Xem học liệu
-                    </a>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <div class="empty">
+                    Không tìm thấy học phần phù hợp.
                 </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <div class="empty">
-                Không tìm thấy học phần phù hợp.
-            </div>
-        <?php endif; ?>
+            <?php endif; ?>
+
+        </div>
     </div>
 </div>
 
-<script>
-    document.querySelectorAll(".course-row[data-href]").forEach(function(card) {
-        card.addEventListener("click", function(event) {
-            // Nếu người dùng bấm trực tiếp vào liên kết thì để liên kết tự xử lý
-            if (event.target.closest("a")) {
-                return;
-            }
-
-            window.location.href = this.dataset.href;
-        });
-
-        card.addEventListener("keydown", function(event) {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                window.location.href = this.dataset.href;
-            }
-        });
-    });
-</script>
+<script src="assets/js/index.js?v=1"></script>
 
 <?php
 include "includes/footer.php";

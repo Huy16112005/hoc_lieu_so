@@ -140,9 +140,7 @@ include "includes/admin-sidebar.php";
 
             <div>
                 <h1>Tổng quan</h1>
-                <p>
-                    Theo dõi hoạt động và quản lý hệ thống học liệu số.
-                </p>
+                
             </div>
         </div>
 

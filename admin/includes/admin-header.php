@@ -32,7 +32,7 @@ if (!isset($admin_page)) {
     >
 
     <!-- CSS riêng của khu vực admin -->
-    <link rel="stylesheet" href="assets/admin.css?v=2">
+    <link rel="stylesheet" href="assets/admin.css?v=4">
 </head>
 
 <body class="admin-body">

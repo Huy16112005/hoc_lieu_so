@@ -1,0 +1,114 @@
+<?php
+
+header("Content-Type: application/json; charset=UTF-8");
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . "/../../config/database.php";
+
+function traVeJson(
+    bool $thanh_cong,
+    string $thong_bao,
+    array $du_lieu = [],
+    int $http_code = 200
+): void {
+    http_response_code($http_code);
+
+    echo json_encode([
+        "thanh_cong" => $thanh_cong,
+        "thong_bao" => $thong_bao,
+        "du_lieu" => $du_lieu
+    ], JSON_UNESCAPED_UNICODE);
+
+    exit();
+}
+
+if (!isset($_SESSION["ma_nguoi_dung"])) {
+    traVeJson(
+        false,
+        "Phiên đăng nhập đã hết hạn.",
+        [],
+        401
+    );
+}
+
+if (($_SESSION["vai_tro"] ?? "") !== "quan_tri_vien") {
+    traVeJson(
+        false,
+        "Bạn không có quyền thực hiện thao tác này.",
+        [],
+        403
+    );
+}
+
+$du_lieu = json_decode(
+    file_get_contents("php://input"),
+    true
+);
+
+if (!is_array($du_lieu)) {
+    traVeJson(false, "Dữ liệu gửi lên không hợp lệ.", [], 400);
+}
+
+$ma_binh_luan = intval($du_lieu["ma_binh_luan"] ?? 0);
+
+if ($ma_binh_luan <= 0) {
+    traVeJson(false, "Bình luận không hợp lệ.", [], 400);
+}
+
+mysqli_begin_transaction($conn);
+
+try {
+    $sql = "
+        SELECT ma_binh_luan
+        FROM binh_luan
+        WHERE ma_binh_luan = ?
+        LIMIT 1
+        FOR UPDATE
+    ";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "i", $ma_binh_luan);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+
+    if (!mysqli_fetch_assoc($result)) {
+        throw new Exception("Không tìm thấy bình luận.");
+    }
+
+    /*
+     * Lưu ý: nếu bình luận này có các phản hồi con
+     * (ma_binh_luan_cha trỏ tới nó), khóa ngoại tự tham chiếu
+     * trong bảng binh_luan sẽ tự động xóa luôn các phản hồi đó
+     * (ON DELETE CASCADE).
+     */
+    $sql_xoa = "DELETE FROM binh_luan WHERE ma_binh_luan = ?";
+
+    $stmt_xoa = mysqli_prepare($conn, $sql_xoa);
+    mysqli_stmt_bind_param($stmt_xoa, "i", $ma_binh_luan);
+    mysqli_stmt_execute($stmt_xoa);
+
+    if (mysqli_stmt_affected_rows($stmt_xoa) < 1) {
+        throw new Exception("Không thể xóa bình luận.");
+    }
+
+    mysqli_commit($conn);
+
+    traVeJson(
+        true,
+        "Đã xóa bình luận thành công.",
+        ["ma_binh_luan" => $ma_binh_luan]
+    );
+} catch (Throwable $error) {
+    mysqli_rollback($conn);
+
+    traVeJson(
+        false,
+        $error->getMessage(),
+        [],
+        400
+    );
+}

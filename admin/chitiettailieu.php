@@ -148,9 +148,7 @@ include "includes/admin-sidebar.php";
 
             <div>
                 <h1>Chi tiết tài liệu</h1>
-                <p>
-                    Xem nội dung và thực hiện kiểm duyệt tài liệu.
-                </p>
+                
             </div>
         </div>
 
@@ -288,17 +286,62 @@ include "includes/admin-sidebar.php";
                     </div>
                 </div>
 
-                <a
-                    href="../<?php echo htmlspecialchars(
-                        $tai_lieu["ten_file_luu"]
-                    ); ?>"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="admin-detail-view-file"
-                >
-                    <i class="bi bi-eye"></i>
-                    Mở và kiểm tra tệp
-                </a>
+                <?php
+                $preview_san_sang =
+                    !empty($tai_lieu["ten_file_preview"])
+                    && ($tai_lieu["trang_thai_preview"] ?? "")
+                        === "san_sang"
+                    && is_file(
+                        __DIR__
+                        . "/../"
+                        . $tai_lieu["ten_file_preview"]
+                    );
+                ?>
+
+                <?php if ($preview_san_sang): ?>
+                    <a
+                        href="xem-tailieu.php?id=<?php echo intval(
+                            $tai_lieu["ma_tai_lieu"]
+                        ); ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="admin-detail-view-file"
+                    >
+                        <i class="bi bi-eye"></i>
+                        Mở và kiểm tra tệp
+                    </a>
+                <?php elseif (
+                    in_array(
+                        $tai_lieu["trang_thai_preview"] ?? "",
+                        ["cho_xu_ly", "dang_xu_ly"],
+                        true
+                    )
+                ): ?>
+                    <div
+                        class="admin-detail-view-file"
+                        style="
+                            pointer-events: none;
+                            opacity: 0.7;
+                            cursor: default;
+                        "
+                    >
+                        <i class="bi bi-hourglass-split"></i>
+                        Đang xử lý bản xem trước...
+                    </div>
+                <?php else: ?>
+                    <a
+                        href="../<?php echo htmlspecialchars(
+                            $tai_lieu["ten_file_luu"]
+                        ); ?>"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="admin-detail-view-file"
+                        title="Không có bản xem trước PDF, mở tệp gốc"
+                    >
+                        <i class="bi bi-file-earmark-arrow-down"></i>
+                        Mở tệp gốc (chưa có bản xem trước)
+                    </a>
+                <?php endif; ?>
             </aside>
 
             <div class="admin-detail-information">
@@ -612,7 +655,7 @@ include "includes/admin-sidebar.php";
                         rows="7"
                         maxlength="1000"
                         minlength="10"
-                        placeholder="Ví dụ: Nội dung tài liệu chưa phù hợp với học phần, tệp bị lỗi hoặc thiếu thông tin..."
+                    
                         required
                     ></textarea>
 

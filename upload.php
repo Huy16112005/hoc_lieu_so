@@ -200,22 +200,33 @@ if ($la_chinh_sua) {
 
 /*
 |--------------------------------------------------------------------------
-| Lấy danh sách học phần
+| Lấy tên hiển thị của học phần đang chọn sẵn (khi chỉnh sửa tài liệu)
 |--------------------------------------------------------------------------
 */
-$sql_hp = "
-    SELECT
-        ma_hoc_phan,
-        ma_hoc_phan_truong,
-        ten_hoc_phan
-    FROM hoc_phan
-    ORDER BY ten_hoc_phan ASC
-";
+$ten_hoc_phan_da_chon = "";
 
-$result_hp = mysqli_query(
-    $conn,
-    $sql_hp
-);
+if ($ma_hoc_phan > 0) {
+    $sql_hp = "
+        SELECT ma_hoc_phan_truong, ten_hoc_phan
+        FROM hoc_phan
+        WHERE ma_hoc_phan = ?
+        LIMIT 1
+    ";
+
+    $stmt_hp = mysqli_prepare($conn, $sql_hp);
+    mysqli_stmt_bind_param($stmt_hp, "i", $ma_hoc_phan);
+    mysqli_stmt_execute($stmt_hp);
+
+    $result_hp = mysqli_stmt_get_result($stmt_hp);
+    $hp_da_chon = mysqli_fetch_assoc($result_hp);
+
+    if ($hp_da_chon) {
+        $ten_hoc_phan_da_chon =
+            $hp_da_chon["ma_hoc_phan_truong"]
+            . " - "
+            . $hp_da_chon["ten_hoc_phan"];
+    }
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -276,9 +287,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "Vui lòng nhập tên tài liệu.",
             $la_ajax
         );
-    } elseif (mb_strlen($ten_tai_lieu) > 255) {
+    } elseif (mb_strlen($ten_tai_lieu) > 80) {
         xuLyLoi(
-            "Tên tài liệu không được vượt quá 255 ký tự.",
+            "Tên tài liệu không được vượt quá 80 ký tự.",
             $la_ajax
         );
     } elseif ($ma_hoc_phan <= 0) {
@@ -302,9 +313,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "Chế độ chia sẻ không hợp lệ.",
             $la_ajax
         );
-    } elseif (mb_strlen($mo_ta) > 2000) {
+    } elseif (mb_strlen($mo_ta) > 180) {
         xuLyLoi(
-            "Mô tả không được vượt quá 2.000 ký tự.",
+            "Mô tả không được vượt quá 180 ký tự.",
             $la_ajax
         );
     }
@@ -857,14 +868,6 @@ include "includes/navbar.php";
                 : "Tải lên tài liệu"; ?>
         </h2>
 
-        <p class="upload-intro">
-            <?php if ($la_chinh_sua): ?>
-                Chỉnh sửa thông tin tài liệu và gửi lại để quản trị viên duyệt.
-            <?php else: ?>
-                Chia sẻ học liệu với cộng đồng sinh viên hoặc lưu trữ riêng tư cho cá nhân.
-            <?php endif; ?>
-        </p>
-
         <form
             method="POST"
             action="upload.php<?php
@@ -913,7 +916,7 @@ include "includes/navbar.php";
                                 "UTF-8"
                             );
                             ?>"
-                    maxlength="255"
+                    maxlength="80"
                     required>
             </div>
 
@@ -926,7 +929,7 @@ include "includes/navbar.php";
                     id="mo_ta"
                     name="mo_ta"
                     rows="4"
-                    maxlength="2000"
+                    maxlength="180"
                     placeholder="Nhập mô tả ngắn về tài liệu..."><?php
                                                                     echo htmlspecialchars(
                                                                         $mo_ta,
@@ -939,45 +942,35 @@ include "includes/navbar.php";
             <div class="form-grid">
 
                 <div class="form-row">
-                    <label for="ma_hoc_phan">
+                    <label for="ma_hoc_phan_search">
                         Học phần <span>*</span>
                     </label>
 
-                    <select
-                        id="ma_hoc_phan"
-                        name="ma_hoc_phan"
-                        required>
-                        <option value="">
-                            -- Chọn học phần --
-                        </option>
+                    <div class="course-combobox">
+                        <input
+                            type="text"
+                            id="ma_hoc_phan_search"
+                            autocomplete="off"
+                            placeholder="Nhập mã hoặc tên học phần"
+                            value="<?php echo htmlspecialchars(
+                                $ten_hoc_phan_da_chon
+                            ); ?>"
+                        >
 
-                        <?php while (
-                            $hp = mysqli_fetch_assoc(
-                                $result_hp
-                            )
-                        ): ?>
-                            <option
-                                value="<?php
-                                        echo intval(
-                                            $hp["ma_hoc_phan"]
-                                        );
-                                        ?>"
-                                <?php echo
-                                intval(
-                                    $hp["ma_hoc_phan"]
-                                )
-                                    === $ma_hoc_phan
-                                    ? "selected"
-                                    : "";
-                                ?>>
-                                <?php echo htmlspecialchars(
-                                    $hp["ma_hoc_phan_truong"]
-                                        . " - "
-                                        . $hp["ten_hoc_phan"]
-                                ); ?>
-                            </option>
-                        <?php endwhile; ?>
-                    </select>
+                        <input
+                            type="hidden"
+                            id="ma_hoc_phan"
+                            name="ma_hoc_phan"
+                            value="<?php echo $ma_hoc_phan > 0
+                                ? intval($ma_hoc_phan)
+                                : ""; ?>"
+                        >
+
+                        <div
+                            class="course-combobox-dropdown"
+                            id="ma_hoc_phan_dropdown"
+                        ></div>
+                    </div>
                 </div>
 
                 <div class="form-row">
@@ -1168,6 +1161,6 @@ include "includes/navbar.php";
 <?php endif; ?>
 
 <script src="assets/js/toast.js?v=2"></script>
-<script src="assets/js/upload.js?v=4"></script>
+<script src="assets/js/upload.js?v=5"></script>
 
 <?php include "includes/footer.php"; ?>
